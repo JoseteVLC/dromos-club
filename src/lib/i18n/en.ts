@@ -959,5 +959,11 @@ const d: Record<string, string> = {
   "Ver la semana entera ›": "See the whole week ›",
   "Ranking ›": "Ranking ›",
   "Apuntar ›": "Log ›",
+  "Leyendo el PDF…": "Reading the PDF…",
+  "Ese PDF no tiene texto (es una imagen escaneada). Súbelo como foto en «Desde una foto».": "That PDF has no text (it's a scanned image). Upload it as a photo in «From a photo».",
+  "No he podido leer ese archivo. Tiene que ser un Word (.docx), un PDF o un .txt; si no, copia y pega el texto.": "I couldn't read that file. It must be a Word file (.docx), a PDF or a .txt; otherwise, copy and paste the text.",
+  "Sube el Word o el PDF de la plani…": "Upload the programme's Word or PDF…",
+  "Pega la plani o sube el Word o el PDF y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.": "Paste the programme or upload the Word or PDF and press «Analyse»: here you'll see each part to review and fix it before creating the WODs.",
+  "Foto de la pizarra, Word o PDF de la plani o texto copiado": "Whiteboard photo, programme Word or PDF, or copied text",
 };
 export default d;

@@ -73,7 +73,7 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
       <Link href="/coach/semana" className="lg:col-start-2 card flex items-center justify-between border-accent/60 p-4">
         <span>
           <span className="h-display block text-2xl">{t("Importar WODs")}</span>
-          <span className="text-sm text-muted"><span className="inline-flex items-center gap-1.5"><Icon name="camera" size={14} /> {t("Foto de la pizarra, Word de la plani o texto copiado")}</span></span>
+          <span className="text-sm text-muted"><span className="inline-flex items-center gap-1.5"><Icon name="camera" size={14} /> {t("Foto de la pizarra, Word o PDF de la plani o texto copiado")}</span></span>
         </span>
         <span className="text-2xl text-accent">→</span>
       </Link>

@@ -959,6 +959,12 @@ const d: Record<string, string> = {
   "Ver la semana entera ›": "Voir toute la semaine ›",
   "Ranking ›": "Classement ›",
   "Apuntar ›": "Saisir ›",
+  "Leyendo el PDF…": "Lecture du PDF…",
+  "Ese PDF no tiene texto (es una imagen escaneada). Súbelo como foto en «Desde una foto».": "Ce PDF n'a pas de texte (c'est une image scannée). Importe-le comme photo dans « Depuis une photo ».",
+  "No he podido leer ese archivo. Tiene que ser un Word (.docx), un PDF o un .txt; si no, copia y pega el texto.": "Je n'ai pas pu lire ce fichier. Il doit s'agir d'un Word (.docx), d'un PDF ou d'un .txt ; sinon, copie-colle le texte.",
+  "Sube el Word o el PDF de la plani…": "Importe le Word ou le PDF de la programmation…",
+  "Pega la plani o sube el Word o el PDF y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.": "Colle la programmation ou importe le Word ou le PDF et appuie sur « Analyser » : ici tu verras chaque partie pour la relire et la corriger avant de créer les WODs.",
+  "Foto de la pizarra, Word o PDF de la plani o texto copiado": "Photo du tableau, Word ou PDF de la programmation ou texte copié",
 };
 
 export default d;

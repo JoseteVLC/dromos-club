@@ -79,10 +79,11 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
     setSkipped(r.skipped);
   };
 
-  // Word de la plani (.docx): sacamos el texto y lo analizamos directamente
+  // Word (.docx), PDF o .txt de la plani: sacamos el texto y lo analizamos directamente
   const onFile = async (file: File | undefined) => {
     if (!file) return;
-    setFileMsg(t("Leyendo el Word…"));
+    const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+    setFileMsg(isPdf ? t("Leyendo el PDF…") : t("Leyendo el Word…"));
     try {
       // Texto plano (.txt): tal cual
       if (/\.txt$/i.test(file.name) || file.type === "text/plain") {
@@ -92,14 +93,25 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
         analyze(txt);
         return;
       }
+      if (isPdf) {
+        const txt = await pdfToText(await file.arrayBuffer());
+        if (!txt) {
+          setFileMsg(t("Ese PDF no tiene texto (es una imagen escaneada). Súbelo como foto en «Desde una foto»."));
+          return;
+        }
+        setText(txt);
+        setFileMsg(`✓ ${file.name}`);
+        analyze(txt);
+        return;
+      }
       const mammoth = await import("mammoth/mammoth.browser");
       const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-      const t = value.replace(/\u00a0/g, " ").replace(/\n\s*\n/g, "\n").trim();
-      setText(t);
+      const docText = value.replace(/\u00a0/g, " ").replace(/\n\s*\n/g, "\n").trim();
+      setText(docText);
       setFileMsg(`✓ ${file.name}`);
-      analyze(t);
+      analyze(docText);
     } catch {
-      setFileMsg(t("No he podido leer ese archivo. Tiene que ser un Word (.docx); si no, copia y pega el texto."));
+      setFileMsg(t("No he podido leer ese archivo. Tiene que ser un Word (.docx), un PDF o un .txt; si no, copia y pega el texto."));
     }
   };
 
@@ -157,11 +169,11 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
           <DateInput id="monday" value={monday} onChange={setMonday} />
         </div>
         <div>
-          <label className="label" htmlFor="docx">{t("Sube el Word de la plani…")}</label>
+          <label className="label" htmlFor="docx">{t("Sube el Word o el PDF de la plani…")}</label>
           <input
             id="docx"
             type="file"
-            accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            accept=".docx,.pdf,.txt,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="input text-sm file:mr-3 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-1 file:font-semibold file:text-accent-fg"
             onChange={(e) => onFile(e.target.files?.[0])}
           />
@@ -189,7 +201,7 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
 
       {!parts && (
         <div className="hidden rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted lg:block">
-          {t("Pega la plani o sube el Word y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.")}
+          {t("Pega la plani o sube el Word o el PDF y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.")}
         </div>
       )}
 
@@ -308,4 +320,29 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
       )}
     </div>
   );
+}
+
+// Texto de un PDF, línea a línea (agrupando por la altura en la página). Vacío si es un escaneo sin texto.
+async function pdfToText(data: ArrayBuffer): Promise<string> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  const doc = await pdfjs.getDocument({ data }).promise;
+  const pages: string[] = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const content = await page.getTextContent();
+    const lines: { y: number; parts: { x: number; s: string }[] }[] = [];
+    for (const it of content.items) {
+      if (!("str" in it) || !it.str.trim()) continue;
+      const x = it.transform[4];
+      const y = it.transform[5];
+      const tol = Math.max(2, (it.height || 10) / 2);
+      let line = lines.find((l) => Math.abs(l.y - y) <= tol);
+      if (!line) lines.push((line = { y, parts: [] }));
+      line.parts.push({ x, s: it.str });
+    }
+    lines.sort((a, b) => b.y - a.y);
+    pages.push(lines.map((l) => l.parts.sort((a, b) => a.x - b.x).map((p) => p.s).join(" ").replace(/\s+/g, " ").trim()).join("\n"));
+  }
+  return pages.join("\n").replace(/\u00a0/g, " ").trim();
 }
