@@ -965,5 +965,9 @@ const d: Record<string, string> = {
   "Sube el Word o el PDF de la plani…": "Upload the programme's Word or PDF…",
   "Pega la plani o sube el Word o el PDF y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.": "Paste the programme or upload the Word or PDF and press «Analyse»: here you'll see each part to review and fix it before creating the WODs.",
   "Foto de la pizarra, Word o PDF de la plani o texto copiado": "Whiteboard photo, programme Word or PDF, or copied text",
+  "2º score": "2nd score",
+  "Tiene más de dos WODs: solo van los dos primeros como clasificaciones.": "It has more than two WODs: only the first two are used as leaderboards.",
+  "Tiene dos WODs For Time: el segundo no puede ir como segundo score. Si quieres dos clasificaciones, cópialo como otra parte.": "It has two For Time WODs: the second can't be a second score. If you want two leaderboards, copy it as another part.",
+  "Ninguno": "None",
 };
 export default d;

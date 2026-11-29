@@ -965,5 +965,9 @@ const d: Record<string, string> = {
   "Sube el Word o el PDF de la plani…": "Wgraj plik Word lub PDF z planem…",
   "Pega la plani o sube el Word o el PDF y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.": "Wklej plan lub wgraj plik Word albo PDF i naciśnij „Analizuj”: tutaj zobaczysz każdą część, by ją sprawdzić i poprawić przed utworzeniem WODów.",
   "Foto de la pizarra, Word o PDF de la plani o texto copiado": "Zdjęcie tablicy, Word lub PDF z planem albo skopiowany tekst",
+  "2º score": "2. wynik",
+  "Tiene más de dos WODs: solo van los dos primeros como clasificaciones.": "Ma więcej niż dwa WODy: jako rankingi idą tylko dwa pierwsze.",
+  "Tiene dos WODs For Time: el segundo no puede ir como segundo score. Si quieres dos clasificaciones, cópialo como otra parte.": "Są dwa WODy For Time: drugi nie może być drugim wynikiem. Jeśli chcesz dwa rankingi, skopiuj go jako kolejną część.",
+  "Ninguno": "Brak",
 };
 export default d;

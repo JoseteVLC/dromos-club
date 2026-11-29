@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import { createWodsBulk, readWodPhotos } from "@/app/actions";
 import { dayLabel } from "@/lib/dates";
 import { parseWeek, type ParsedPart } from "@/lib/week-parser";
-import { SCORE_TYPES, type ScoreType } from "@/lib/types";
+import { SCORE2_TYPES, SCORE_TYPES, type Score2Type, type ScoreType } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/client";
 import { FormMessage, SubmitButton } from "./ui";
 import { Icon } from "@/components/icon";
@@ -297,6 +297,29 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
                       ★ Benchmark
                     </label>
                   </div>
+                  {/* Dos WODs en la misma parte: dos clasificaciones (el segundo score siempre suma: reps, kg, cal o m) */}
+                  {p.score_type && p.score_type !== "check" && (
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="text-muted">{t("2º score")}</span>
+                      <select
+                        className={`input w-auto py-1.5 text-sm ${p.score2_type ? "border-accent/60" : ""}`}
+                        value={p.score2_type ?? ""}
+                        onChange={(e) => update(p.key, { score2_type: e.target.value as Score2Type | "" })}
+                      >
+                        <option value="">{t("Ninguno")}</option>
+                        {SCORE2_TYPES.map((st) => (
+                          <option key={st} value={st}>{t(SCORE_TYPES[st].label)}</option>
+                        ))}
+                      </select>
+                      {p.score2_type && (
+                        <>
+                          <input className="input w-40 flex-1 py-1.5 text-sm" value={p.score_name ?? ""} onChange={(e) => update(p.key, { score_name: e.target.value })} placeholder={t("Nombre del score 1")} />
+                          <input className="input w-40 flex-1 py-1.5 text-sm" value={p.score2_name ?? ""} onChange={(e) => update(p.key, { score2_name: e.target.value })} placeholder={t("Nombre del score 2")} />
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {p.note && <p className="rounded-lg border border-yellow-500/50 bg-yellow-500/10 px-3 py-1.5 text-xs text-yellow-200">{t(p.note)}</p>}
                 </>
               )}
             </div>

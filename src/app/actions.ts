@@ -616,6 +616,9 @@ export async function createWodsBulk(_: ActionState, fd: FormData): Promise<Acti
     score_type: ScoreType;
     time_cap: string;
     is_benchmark: boolean;
+    score_name?: string;
+    score2_type?: string;
+    score2_name?: string;
   }[];
   try {
     items = JSON.parse(String(fd.get("items") ?? "[]"));
@@ -643,6 +646,14 @@ export async function createWodsBulk(_: ActionState, fd: FormData): Promise<Acti
       score_type: it.score_type,
       time_cap_seconds: cap,
       is_benchmark: Boolean(it.is_benchmark),
+      // Dos WODs en la misma parte: segundo score (siempre numérico, más es mejor)
+      ...((SCORE2_TYPES as string[]).includes(String(it.score2_type ?? "")) && it.score_type !== "check"
+        ? {
+            score_name: String(it.score_name ?? "").trim().slice(0, 60) || null,
+            score2_type: it.score2_type as Score2Type,
+            score2_name: String(it.score2_name ?? "").trim().slice(0, 60) || null,
+          }
+        : {}),
       divisions: detectDivisions(`${title}\n${it.description ?? ""}`),
       published: true,
       created_by: user.id,

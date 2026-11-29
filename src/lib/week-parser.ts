@@ -1,5 +1,5 @@
 import { addDays } from "./dates";
-import type { ScoreType } from "./types";
+import type { Score2Type, ScoreType } from "./types";
 
 export type ParsedWeek = { parts: ParsedPart[]; skipped: number };
 
@@ -13,6 +13,12 @@ export type ParsedPart = {
   score_type: ScoreType | ""; // "" = sin detectar, lo elige el coach
   time_cap: string; // "mm:ss" o ""
   is_benchmark: boolean;
+  /** WOD con dos partes en el mismo bloque («10' AMRAP … 10' AMRAP»): dos clasificaciones */
+  score_name?: string;
+  score2_type?: Score2Type | "";
+  score2_name?: string;
+  /** Aviso para el coach en la revisión */
+  note?: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -101,7 +107,10 @@ export function partHeader(line: string): { letter: string; rest: string } | nul
   if (m) return { letter: m[1], rest: "" };
   m = t.match(/^\s*([A-H])(?:\t|\s{2,})(\S.*)$/);
   if (m) return { letter: m[1], rest: m[2].trim() };
-  m = t.trim().match(/^(?:parte|part|bloque|block)?\s*([A-Ha-h])\d?\s*[).:\-–—]\s*(.*)$/i);
+  m = t.trim().match(/^(?:parte|part|bloque|block)?\s*([A-Ha-h])\d?\s*[).:\-–—·•|]\s*(.*)$/i);
+  if (m) return { letter: m[1].toUpperCase(), rest: m[2].trim() };
+  // «A STRONGMAN», «B Strength: EMOM 28'» (la letra en negrita del Word, sin signo detrás)
+  m = t.trim().match(new RegExp(`^([A-H])\\s+((?:${SECTION_WORDS})\\b.*)$`, "i"));
   if (m) return { letter: m[1].toUpperCase(), rest: m[2].trim() };
   return null;
 }
@@ -211,24 +220,64 @@ function quotedName(lines: string[]): string | null {
   return null;
 }
 
+/** «STRENGTH: EMOM 28MIN» → «Strength»; «RUN WOD: 3 rounds» → «Run WOD»; «Weightlifting» → «Weightlifting». */
+function sectionTitle(head: string): string | null {
+  const h = head.trim().replace(/^[#*\s]+/, "");
+  if (!new RegExp(`^(?:${SECTION_WORDS})\\b`, "i").test(h)) return null;
+  const name = tidy(h.split(":")[0]);
+  return name || null;
+}
+
 /**
- * Título: nombre entre comillas > cabecera específica («Weightlifting: Snatch», «WOD for time»)
- * > cabecera genérica + primera línea («Strength · EMOM 20MIN») > primera línea.
+ * Título: nombre entre comillas (benchmarks: «Fran») > nombre del bloque tal cual lo pone la plani
+ * («Strongman», «Strength», «Conditioning», «Weightlifting»…) > cabecera > primera línea.
  */
 function makeTitle(head: string, bodyLines: string[], part: string): string {
-  // Primera línea con contenido real (ni comentarios «*» ni otra sección genérica como «CONDITIONING»)
   const first =
     bodyLines.find((l) => l.trim() && !l.trim().startsWith("*") && !GENERIC_HEAD.test(l.trim().replace(/[:\s]+$/, ""))) ?? "";
   const named = quotedName([head, first]);
   if (named) return named.slice(0, 60);
-  // «CONDITIONING: RUN» + «WOD 1: IBERIAN THROWDOWN TEST» → el WOD manda
-  const wodLine = first.trim().match(/^wod\s*\d*\s*:\s*\S/i);
-  if (wodLine && new RegExp(`^(?:${SECTION_WORDS})\\b`, "i").test(head.trim())) return tidy(first).slice(0, 60);
+  const sec = sectionTitle(head);
+  if (sec) return sec.slice(0, 60);
   const h = tidy(head);
+  if (h) return h.slice(0, 60);
   const f = first.trim().replace(/[:\s]+$/, "").replace(/\s+/g, " ");
-  if (h && !GENERIC_HEAD.test(h)) return h.slice(0, 60);
-  if (h && f) return `${h} · ${f}`.slice(0, 60);
-  return (h || f || `WOD ${part}`).slice(0, 60);
+  return (f || `WOD ${part}`).slice(0, 60);
+}
+
+// ---------------------------------------------------------------------------
+// WODs con dos partes (dos clasificaciones)
+// ---------------------------------------------------------------------------
+
+/** Línea que abre un WOD: «10 min AMRAP:», «AMRAP 12'», «3 rounds for time», «WOD 2: for time», «2) EMOM 10'»… */
+const PIECE_START =
+  /^(?:\d\s*[).]\s*|(?:wod|parte?|part)\s*\d\s*[:.)\-–]?\s*)?(?:\d+\s*(?:min(?:utos?)?|['’])\s*)?(?:amrap|emom|e\d+mom|every\b|for\s*time|rft\b|\d+\s*(?:rounds?|rondas)\s+(?:for\s*time|por\s+tiempo)|max\s+(?:cal|reps|distance|metros))/i;
+
+const AS_SCORE2: Partial<Record<ScoreType, Score2Type>> = { amrap: "reps", emom: "reps", reps: "reps", load: "load", calories: "calories", distance: "distance" };
+
+type Piece = { label: string; type: ScoreType };
+
+/** Trozos con marca dentro de un mismo bloque. Cabeceras seguidas («WOD: for time» + «4 rondas for time») cuentan como una. */
+function scoredPieces(lines: string[]): Piece[] {
+  const pieces: { head: string; body: string[] }[] = [];
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (!l || l.startsWith("*")) continue;
+    if (PIECE_START.test(l) && l.length <= 70) {
+      const last = pieces[pieces.length - 1];
+      if (last && !last.body.length) last.body.push(l);
+      else pieces.push({ head: l, body: [] });
+    } else if (pieces.length) pieces[pieces.length - 1].body.push(l);
+  }
+  const out: Piece[] = [];
+  for (const p of pieces) {
+    if (/\bfor\s+quality\b/i.test(p.head)) continue;
+    const type = guessScoreType([p.head, ...p.body.slice(0, 1)].join("\n"));
+    if (!type || !p.body.length) continue;
+    const label = tidy(p.head.replace(/^\d\s*[).]\s*/, "")).slice(0, 40);
+    out.push({ label, type });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -333,14 +382,34 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
     const scoreSource = `${b.head.includes(":") ? headInfo : b.head}\n${description}`;
     let score_type = guessScoreType(isQuality ? scoreSource.replace(/\bfor\s+quality\b/gi, "") : scoreSource);
     // «For quality» sin otro formato: lo normal es apuntar el peso
-    if (isQuality && (!score_type || score_type === "emom")) score_type = /\d\s*(kg|lb|#)|\bkilos?\b|\bpeso\b|\bheavy\b|\bpesad/i.test(description) ? "load" : "";
+    if (isQuality && (!score_type || score_type === "emom")) score_type = /\d\s*(kg|lb|#)|\d\s*%|\bkilos?\b|\bpeso\b|\bheavy\b|\bpesad|\brm\b/i.test(description) ? "load" : "";
     // «EL RESULTADO ES: Ax1 + Bx2 + Cx3» dentro de un EMOM/EVERY: el resultado no es un EMOM, que elija el coach
     if (score_type === "emom" && /\b(?:el\s+)?resultado\s+es\b|\bscore\s+is\b/i.test(description)) score_type = "";
     // Ritmo medio: solo si se pide el ritmo por km de forma explícita
     if (!score_type && /\b(?:ritmo\s+medio|avg\s+pace|average\s+pace)\b/i.test(description) && /\/\s*km\b|\bpor\s+km\b/i.test(description)) score_type = "pace";
     // Bloques sin marca (calentamiento, técnica…): solo «hecho», salvo que el texto pida apuntar algo
     if (noMark && (!score_type || score_type === "emom" || WARMUP.test(b.head) || WARMUP.test(firstLine))) score_type = "check";
+    // Dos WODs en el mismo bloque → un solo WOD con dos clasificaciones
+    let two: Pick<ParsedPart, "score_name" | "score2_type" | "score2_name" | "note"> = {};
+    const pieces = score_type && score_type !== "check" && !isQuality ? scoredPieces(body) : [];
+    if (pieces.length >= 2) {
+      let [p1, p2] = pieces;
+      // El segundo score siempre es numérico (más es mejor): si el For Time va segundo, pasa a ser el principal
+      if (!AS_SCORE2[p2.type] && AS_SCORE2[p1.type]) [p1, p2] = [p2, p1];
+      if (AS_SCORE2[p2.type]) {
+        score_type = p1.type;
+        // «WOD 1: …» / «WOD 2: …» para que el atleta sepa qué marca va en cada casilla
+        const num = (p: Piece, n: number) => (/^(?:wod|parte?|part)\s*\d/i.test(p.label) ? p.label : `WOD ${n}: ${p.label}`).slice(0, 40);
+        const n1 = pieces.indexOf(p1) + 1, n2 = pieces.indexOf(p2) + 1;
+        two = { score_name: num(p1, n1), score2_type: AS_SCORE2[p2.type], score2_name: num(p2, n2) };
+        if (pieces.length > 2) two.note = "Tiene más de dos WODs: solo van los dos primeros como clasificaciones.";
+      } else {
+        score_type = p1.type;
+        two = { note: "Tiene dos WODs For Time: el segundo no puede ir como segundo score. Si quieres dos clasificaciones, cópialo como otra parte." };
+      }
+    }
     parts.push({
+      ...two,
       key: `${i}-${b.date}-${part}`,
       include: true,
       wod_date: b.date,
