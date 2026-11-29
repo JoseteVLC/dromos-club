@@ -660,14 +660,16 @@ export async function createWodsBulk(_: ActionState, fd: FormData): Promise<Acti
     });
   }
 
-  // Si ese día ya hay partes (A, B…), las nuevas van detrás (C, D…) en vez de repetir letra
+  // Las letras se reparten entre lo que el coach ha marcado, no las de la plani: si de A, B, C, D
+  // solo importa C y D, quedan A y B. Si ese día ya hay partes (A, B…), las nuevas van detrás (C, D…).
   const dates = [...new Set(rows.map((r) => r.wod_date))];
   const { data: existing } = await supabase.from("wods").select("wod_date, part").in("wod_date", dates).returns<{ wod_date: string; part: string }[]>();
   const used = new Map<string, Set<string>>();
   for (const e of existing ?? []) used.set(e.wod_date, (used.get(e.wod_date) ?? new Set()).add(e.part));
-  for (const r of rows) {
+  const order = rows.map((r, i) => ({ r, i })).sort((a, b) => a.r.wod_date.localeCompare(b.r.wod_date) || a.r.part.localeCompare(b.r.part) || a.i - b.i);
+  for (const { r } of order) {
     const taken = used.get(r.wod_date) ?? new Set<string>();
-    if (taken.has(r.part)) r.part = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").find((l) => !taken.has(l)) ?? r.part;
+    r.part = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").find((l) => !taken.has(l)) ?? r.part;
     used.set(r.wod_date, taken.add(r.part));
   }
 
