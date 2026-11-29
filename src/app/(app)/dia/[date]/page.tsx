@@ -56,6 +56,7 @@ export default async function FullDayPage({ params }: PageProps<"/dia/[date]">) 
     <SwipeDays date={date} min={since} max={horizon} base="dia">
       <div className="space-y-5">
         <DayNav date={date} today={today} min={since} max={horizon} base="dia" />
+        <Link href={`/semana?d=${date}`} className="-mt-2 block text-right text-sm font-semibold text-accent">{t("Ver la semana entera ›")}</Link>
 
         {!box.competition && <StreakCard
           days={streak.stats.days}

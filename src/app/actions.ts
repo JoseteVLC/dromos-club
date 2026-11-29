@@ -514,7 +514,9 @@ export async function createWod(_: ActionState, fd: FormData): Promise<ActionSta
   if (error) return { error: error.message };
   after(() => translateWods([created.id as string]));
   revalidatePath("/", "layout");
-  redirect(dayHref(data.wod_date, { w: created.id }));
+  // Desde la vista de semana se vuelve a la semana
+  const back = str(fd, "back");
+  redirect(back.startsWith("/semana") ? back : dayHref(data.wod_date, { w: created.id }));
 }
 
 export async function updateWod(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -544,7 +546,8 @@ export async function updateWod(_: ActionState, fd: FormData): Promise<ActionSta
   for (const [gone, to] of [["rx", "elite"], ["elite", "rx"]] as const)
     if (!kept.includes(gone) && kept.includes(to)) await supabase.from("results").update({ division: to }).eq("wod_id", id).eq("division", gone);
   revalidatePath("/", "layout");
-  redirect(dayHref(data.wod_date, { w: id }));
+  const back = str(fd, "back");
+  redirect(back.startsWith("/semana") ? back : dayHref(data.wod_date, { w: id }));
 }
 
 /** Cambiar el orden de las partes de un día (A ↔ B…): intercambia la letra con la de al lado. */
@@ -662,7 +665,8 @@ export async function createWodsBulk(_: ActionState, fd: FormData): Promise<Acti
   const insertedIds: string[] = (inserted ?? []).map((x: { id: string }) => x.id);
   after(() => translateWods(insertedIds));
   revalidatePath("/", "layout");
-  redirect(dayHref(rows[0].wod_date));
+  // A la semana importada, para revisarla de un vistazo y corregir lo que haga falta
+  redirect(`/semana?d=${[...rows.map((x: { wod_date: string }) => x.wod_date)].sort()[0]}`);
 }
 
 // ---------------- REACCIONES ----------------

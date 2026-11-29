@@ -8,8 +8,10 @@ import { deleteWod } from "@/app/actions";
 import { ConfirmDelete } from "@/components/ui";
 import { dayHref } from "@/lib/dates";
 
-export default async function EditWodPage({ params }: PageProps<"/coach/[id]">) {
+export default async function EditWodPage({ params, searchParams }: PageProps<"/coach/[id]">) {
   const { id } = await params;
+  const sp = await searchParams;
+  const back = String(sp.back ?? "").startsWith("/semana") ? String(sp.back) : undefined;
   const { supabase } = await requireCoach();
   const { t } = await getI18n();
   const { data: wod } = await supabase.from("wods").select("*").eq("id", id).maybeSingle<Wod>();
@@ -17,9 +19,9 @@ export default async function EditWodPage({ params }: PageProps<"/coach/[id]">) 
 
   return (
     <div className="space-y-4">
-      <Link href={dayHref(wod.wod_date, { w: wod.id })} className="text-sm text-muted hover:text-fg">← {t("Volver al día")}</Link>
+      <Link href={back ?? dayHref(wod.wod_date, { w: wod.id })} className="text-sm text-muted hover:text-fg">← {back ? t("Volver a la semana") : t("Volver al día")}</Link>
       <h1 className="h-title text-5xl">{t("Editar WOD")}</h1>
-      <WodForm wod={wod} />
+      <WodForm wod={wod} back={back} />
       <form action={deleteWod} className="text-right">
         <input type="hidden" name="id" value={wod.id} />
         <input type="hidden" name="wod_date" value={wod.wod_date} />

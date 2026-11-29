@@ -23,13 +23,14 @@ export default async function PanelPage() {
   const pct = s.members ? Math.round((s.activeThisWeek / s.members) * 100) : 0;
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
+    // Ordenador: cifras en una fila y las secciones en dos columnas
+    <div className="wide space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-8 lg:space-y-0">
+      <div className="space-y-1 lg:col-span-2">
         <Link href="/coach" className="text-sm text-muted">← {t("Coach")}</Link>
         <h1 className="h-title text-5xl">{t("Panel del box")}</h1>
       </div>
 
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-4">
         <Kpi value={s.activeThisWeek} label={t("activos esta semana")} sub={diff === 0 ? t("igual que la semana pasada") : diff > 0 ? t("+{n} vs semana pasada", { n: diff }) : t("{n} vs semana pasada", { n: diff })} tone={diff < 0 ? "down" : diff > 0 ? "up" : undefined} />
         <Kpi value={`${pct}%`} label={t("del total de atletas")} sub={t("{n} atletas dados de alta", { n: s.members })} />
         <Kpi value={s.resultsThisWeek} label={t("resultados esta semana")} />

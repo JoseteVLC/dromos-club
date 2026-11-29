@@ -35,11 +35,12 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
   // Recalcula medallas en segundo plano (por si hay alguna nueva de antes de existir el sistema)
   after(() => syncMedals(supabase, user.id, box).catch(() => {}));
   return (
-    <div className="space-y-6">
-      <h1 className="h-title text-5xl">{t("Perfil")}</h1>
+    // Ordenador: tus datos a la izquierda (grandes) y el resto a la derecha
+    <div className="wide space-y-6 lg:grid lg:grid-flow-dense lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
+      <h1 className="h-title text-5xl lg:col-span-2">{t("Perfil")}</h1>
 
       {sp.bienvenida && (
-        <div className="card space-y-1 border-accent p-4">
+        <div className="card space-y-1 border-accent p-4 lg:col-span-2">
           <p className="font-semibold text-accent">{t("¡Bienvenido/a al leaderboard! 🔥")}</p>
           <p className="text-sm text-muted">
             {t("Revisa tus datos, instala la app en el móvil (abajo te explicamos cómo) y ve a WODs para meter tu primer resultado.")}
@@ -47,9 +48,9 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
         </div>
       )}
 
-      <PushSettings prefs={prefs ?? { notify_social: true, notify_medals: true, notify_messages: true, notify_reminders: true, notify_weekly: true }} />
+      <div className="lg:col-start-2"><PushSettings prefs={prefs ?? { notify_social: true, notify_medals: true, notify_messages: true, notify_reminders: true, notify_weekly: true }} /></div>
 
-      <Link href="/mensajes" className="card flex items-center gap-3 p-4">
+      <Link href="/mensajes" className="lg:col-start-2 card flex items-center gap-3 p-4">
         <Icon name="mail" size={22} tile />
         <div className="flex-1">
           <div className="font-semibold">{t("Mensajes con el equipo")}</div>
@@ -58,7 +59,7 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
         <span className="text-accent">→</span>
       </Link>
 
-      {!box.competition && <Link href="/medallas" className="card flex items-center gap-3 p-4">
+      {!box.competition && <Link href="/medallas" className="lg:col-start-2 card flex items-center gap-3 p-4">
         <div className="flex -space-x-3">
           {MEDALS.filter((m) => ownedMedals.has(m.code))
             .slice(-4)
@@ -74,12 +75,12 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
         <span className="text-accent">→</span>
       </Link>}
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:col-start-2">
         <h2 className="h-display text-xl">{t("Idioma")}</h2>
         <LangSwitcher />
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:col-start-1 lg:row-span-12 lg:row-start-2">
         <h2 className="h-display text-xl">{t("Tus datos")}</h2>
         <p className="text-sm text-muted">{user.email}</p>
         <div className="card p-4">
@@ -91,13 +92,13 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
         </Link>
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:col-start-2">
         <h2 className="h-display flex items-center gap-2 text-xl"><Icon name="phone" size={18} tile /> {t("Instala la app")}</h2>
         <p className="text-sm text-muted">{t("Es una app web: la añades a la pantalla de inicio y se abre como una app normal, con el icono TC.")}</p>
         <InstallHelp />
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:col-start-2">
         <h2 className="h-display flex items-center gap-2 text-xl"><Icon name="book" size={18} tile /> {t("Manual de uso")}</h2>
         <Link href="/ayuda" className="card flex items-center justify-between p-4 font-semibold">
           {t("Cómo funciona la app")} <span className="text-accent">→</span>
@@ -109,18 +110,18 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
         )}
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:col-start-2">
         <h2 className="h-display text-xl">{t("Contraseña")}</h2>
         <PasswordForm />
       </section>
 
       {profile?.is_admin && (
-        <Link href="/admin" className="card flex items-center justify-between p-4 font-semibold">
+        <Link href="/admin" className="card flex items-center justify-between p-4 font-semibold lg:col-start-2">
           {t("Administración")} <span className="text-accent">→</span>
         </Link>
       )}
 
-      <Link href="/boxes?cambiar=1" className="card flex items-center justify-between p-4">
+      <Link href="/boxes?cambiar=1" className="lg:col-start-2 card flex items-center justify-between p-4">
         <span>
           <span className="block text-xs uppercase tracking-wider text-muted">{t("Tu box")}</span>
           <span className="font-semibold">{box.name}</span>
@@ -129,13 +130,13 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
       </Link>
 
       {sp.salir === "admin" && (
-        <p className="rounded-lg border border-alert/40 bg-alert/10 px-3 py-2 text-sm">{t("Eres el único admin del box: nombra a otro admin antes de salirte.")}</p>
+        <p className="lg:col-start-2 rounded-lg border border-alert/40 bg-alert/10 px-3 py-2 text-sm">{t("Eres el único admin del box: nombra a otro admin antes de salirte.")}</p>
       )}
-      <form action={leaveBox} className="text-center">
+      <form action={leaveBox} className="text-center lg:col-start-2">
         <ConfirmDelete label={t("Salir de este box")} confirmLabel={t("¿Salir de {box}? Pulsa otra vez", { box: box.name })} className="text-sm" />
       </form>
 
-      <form action={logout}>
+      <form action={logout} className="lg:col-start-2">
         <button className="btn-ghost w-full py-3 text-muted">{t("Cerrar sesión")}</button>
       </form>
     </div>

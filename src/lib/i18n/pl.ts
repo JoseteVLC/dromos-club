@@ -949,5 +949,15 @@ const d: Record<string, string> = {
   "Nivel {l} de 4": "Poziom {l} z 4",
   "4 niveles: 1, 3, 5 y 10 veces": "4 poziomy: 1, 3, 5 i 10 razy",
   "1000 entrenos registrados": "1000 zapisanych treningów",
+  "Semana anterior": "Poprzedni tydzień",
+  "Semana siguiente": "Następny tydzień",
+  "Añadir parte": "Dodaj część",
+  "Volver a la semana": "Wróć do tygodnia",
+  "Ver la semana": "Zobacz tydzień",
+  "Toda la plani de la semana en columnas, para revisarla y corregirla": "Cały plan tygodnia w kolumnach, do przejrzenia i poprawienia",
+  "Pega la plani o sube el Word y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.": "Wklej plan lub wgraj plik Word i naciśnij „Analizuj”: tutaj zobaczysz każdą część, by ją sprawdzić i poprawić przed utworzeniem WODów.",
+  "Ver la semana entera ›": "Zobacz cały tydzień ›",
+  "Ranking ›": "Ranking ›",
+  "Apuntar ›": "Zapisz ›",
 };
 export default d;

@@ -109,11 +109,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const counts = { activos: all.filter((p) => p.active).length, inactivos: all.filter((p) => !p.active).length, todos: all.length };
 
   return (
-    <div className="space-y-8">
-      <h1 className="h-title text-5xl">Admin</h1>
+    // Ordenador: ajustes y altas a la izquierda; invitar y premios a la derecha; personas a todo el ancho
+    <div className="wide space-y-8 lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-8 lg:space-y-0">
+      <h1 className="h-title text-5xl lg:col-span-2">Admin</h1>
 
       {problems.length > 0 && (
-        <div className="space-y-1 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+        <div className="space-y-1 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300 lg:col-span-2">
           {problems.map((p) => (
             <p key={p}>{p}</p>
           ))}
@@ -122,26 +123,26 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       )}
 
       {sp.nuevo && (
-        <div className="card space-y-2 border-accent/60 p-4">
+        <div className="card space-y-2 border-accent/60 p-4 lg:col-span-2">
           <p className="font-semibold">{t("¡Tu box está listo!")}</p>
           <p className="text-sm text-muted">{t("Su dirección es {url}. Invita a tus coaches y atletas aquí abajo y crea el primer WOD en Coach.", { url: boxUrl(box.slug, base) })}</p>
         </div>
       )}
 
-      <section className="space-y-3">
+      <section className="space-y-3 lg:col-start-1">
         <h2 className="h-display text-xl">{t("Tu box")}</h2>
         <BoxSettingsForm name={box.name} rewards={box.rewards_enabled} competition={box.competition} url={boxUrl(box.slug, base)} />
       </section>
 
-      <AdminJoin svg={svg} url={qrUrl} mode={box.join_mode} requests={requests} t={t} locale={locale} />
+      <div className="lg:col-start-1"><AdminJoin svg={svg} url={qrUrl} mode={box.join_mode} requests={requests} t={t} locale={locale} /></div>
 
-      <section className="space-y-3">
+      <section className="space-y-3 lg:col-start-2 lg:row-start-2">
         <h2 className="h-display text-xl">{t("Invitar a alguien")}</h2>
         <InviteForm />
       </section>
 
       {(invites ?? []).length > 0 && (
-        <section className="space-y-3">
+        <section className="space-y-3 lg:col-start-2">
           <h2 className="h-display text-xl">{t("Invitaciones pendientes")} · {invites!.length}</h2>
           <ul className="card divide-y divide-line">
             {invites!.map((i) => (
@@ -167,7 +168,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       )}
 
       {box.rewards_enabled && (
-      <section className="space-y-3">
+      <section className="space-y-3 lg:col-start-2">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="h-display flex items-center gap-2 text-xl"><Icon name="gift" size={18} tile /> {t("Premios de medallas")} · {pendingAwards.length}</h2>
           <a href="/admin/atletas.csv" className="text-xs text-muted underline">{t("Descargar datos de atletas (CSV)")}</a>
@@ -208,7 +209,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </section>
       )}
 
-      <section className="space-y-3">
+      <section className="space-y-3 lg:col-span-2">
         <h2 className="h-display text-xl">{t("Personas")}</h2>
         <AdminInactive people={dormant} t={t} />
         <form className="flex gap-2">

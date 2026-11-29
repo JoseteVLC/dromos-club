@@ -94,3 +94,12 @@ body {
 .manual td { border-bottom: 1px solid var(--color-line); padding: 8px; vertical-align: top; }
 .manual td:first-child { font-weight: 600; }
 .manual blockquote { border-left: 3px solid var(--color-accent); padding-left: 0.75rem; color: var(--color-muted); }
+
+/* Ordenador: las páginas pensadas para móvil se quedan en una columna cómoda y centrada;
+   las que tienen versión de escritorio (semana, perfil, paneles…) llevan la clase «wide» y usan todo el ancho */
+@media (min-width: 1024px) {
+  .app-main > :not(.wide) {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+}

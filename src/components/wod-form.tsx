@@ -8,7 +8,7 @@ import { DIVISIONS, SCORE2_TYPES, SCORE_TYPES, wodDivisions, type Score2Type, ty
 import { useI18n } from "@/lib/i18n/client";
 import { FormMessage, SubmitButton } from "./ui";
 
-export function WodForm({ wod, defaultDate, defaultPart }: { wod?: Wod; defaultDate?: string; defaultPart?: string }) {
+export function WodForm({ wod, defaultDate, defaultPart, back }: { wod?: Wod; defaultDate?: string; defaultPart?: string; back?: string }) {
   const [state, action] = useActionState(wod ? updateWod : createWod, undefined);
   const { t } = useI18n();
   const [type, setType] = useState<ScoreType>(wod?.score_type ?? "for_time");
@@ -18,6 +18,7 @@ export function WodForm({ wod, defaultDate, defaultPart }: { wod?: Wod; defaultD
   return (
     <form action={action} className="card space-y-4 p-4">
       {wod && <input type="hidden" name="id" value={wod.id} />}
+      {back && <input type="hidden" name="back" value={back} />}
 
       <div className="grid grid-cols-[1fr_4.5rem] gap-3">
         <div>

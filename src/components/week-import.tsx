@@ -84,6 +84,14 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
     if (!file) return;
     setFileMsg(t("Leyendo el Word…"));
     try {
+      // Texto plano (.txt): tal cual
+      if (/\.txt$/i.test(file.name) || file.type === "text/plain") {
+        const txt = (await file.text()).replace(/\u00a0/g, " ").trim();
+        setText(txt);
+        setFileMsg(`✓ ${file.name}`);
+        analyze(txt);
+        return;
+      }
       const mammoth = await import("mammoth/mammoth.browser");
       const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
       const t = value.replace(/\u00a0/g, " ").replace(/\n\s*\n/g, "\n").trim();
@@ -123,8 +131,10 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
   const missingType = selected.filter((p) => !p.score_type).length;
 
   return (
-    <div className="space-y-4">
-      <div className="card space-y-3 border-accent/40 p-4">
+    // Ordenador: a la izquierda lo que se importa (texto o Word; la foto, abajo) y a la derecha la revisión
+    <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-6 lg:space-y-0">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+      <div className="card space-y-3 border-accent/40 p-4 lg:order-2">
         <h2 className="h-display flex items-center gap-2 text-xl"><Icon name="camera" size={18} tile /> {t("Desde una foto")}</h2>
         <p className="text-xs text-muted">
           {t("Haz una foto a la pizarra del box, a la plani en papel o una captura de pantalla. La IA la lee y te prepara los WODs para revisar. Hasta 4 fotos a la vez.")}
@@ -141,7 +151,7 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
         {notes && <p className="rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm text-yellow-200"><Icon name="alert" size={14} /> {notes}</p>}
       </div>
 
-      <div className="card space-y-4 p-4">
+      <div className="card space-y-4 p-4 lg:order-1">
         <div>
           <label className="label" htmlFor="monday">{t("Semana que empieza el lunes (si el texto no trae fechas)")}</label>
           <DateInput id="monday" value={monday} onChange={setMonday} />
@@ -151,7 +161,7 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
           <input
             id="docx"
             type="file"
-            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="input text-sm file:mr-3 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-1 file:font-semibold file:text-accent-fg"
             onChange={(e) => onFile(e.target.files?.[0])}
           />
@@ -175,6 +185,13 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
           {t("Analizar")}
         </button>
       </div>
+      </div>
+
+      {!parts && (
+        <div className="hidden rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted lg:block">
+          {t("Pega la plani o sube el Word y pulsa «Analizar»: aquí verás cada parte para revisarla y corregirla antes de crear los WODs.")}
+        </div>
+      )}
 
       {parts && (
         <form action={action} className="space-y-3">
@@ -219,7 +236,14 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
               {p.include && (
                 <>
                   <input className="input" value={p.title} onChange={(e) => update(p.key, { title: e.target.value })} placeholder={t("Título")} />
-                  <details>
+                  {/* Ordenador: el texto siempre a la vista para corregirlo; móvil: plegado */}
+                  <textarea
+                    rows={Math.min(14, Math.max(4, p.description.split("\n").length + 1))}
+                    className="input hidden font-mono text-sm lg:block"
+                    value={p.description}
+                    onChange={(e) => update(p.key, { description: e.target.value })}
+                  />
+                  <details className="lg:hidden">
                     <summary className="cursor-pointer text-xs text-muted">{t("Ver / editar texto")}</summary>
                     <textarea
                       rows={6}

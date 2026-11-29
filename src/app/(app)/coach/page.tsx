@@ -13,6 +13,7 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
   const sp = await searchParams;
   const defaultDate = isISODate(String(sp.date)) ? String(sp.date) : undefined;
   const defaultPart = /^[A-Z]$/.test(String(sp.part)) ? String(sp.part) : undefined;
+  const back = String(sp.back ?? "").startsWith("/semana") ? String(sp.back) : undefined;
   const { supabase, box } = await requireCoach();
   const { t } = await getI18n();
   const { data } = await supabase
@@ -49,17 +50,27 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
   }
 
   return (
-    <div className="space-y-8">
+    // Ordenador: el formulario del WOD a la izquierda y el resto a la derecha
+    <div className="wide space-y-8 lg:grid lg:grid-flow-dense lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-x-8 lg:gap-y-6 lg:space-y-0">
+      <div className="space-y-8 lg:col-start-2 lg:space-y-6">
       <FlaggedResults rows={flagged ?? []} t={t} />
       <FlaggedRecords rows={flaggedPrs} t={t} />
-      <Link href="/coach/panel" className="card flex items-center justify-between border-accent/60 p-4">
+      </div>
+      <Link href="/semana" className="card hidden items-center justify-between border-accent/60 p-4 lg:col-start-2 lg:flex">
+        <span>
+          <span className="h-display flex items-center gap-3 text-2xl"><Icon name="calendar" size={20} tile /> {t("Ver la semana")}</span>
+          <span className="text-sm text-muted">{t("Toda la plani de la semana en columnas, para revisarla y corregirla")}</span>
+        </span>
+        <span className="text-2xl text-accent">→</span>
+      </Link>
+      <Link href="/coach/panel" className="lg:col-start-2 card flex items-center justify-between border-accent/60 p-4">
         <span>
           <span className="h-display flex items-center gap-3 text-2xl"><Icon name="chart" size={20} tile /> {t("Panel del box")}</span>
           <span className="text-sm text-muted">{t("Activos por semana, asistencia, WODs más hechos y quién está dejando de venir")}</span>
         </span>
         <span className="text-2xl text-accent">→</span>
       </Link>
-      <Link href="/coach/semana" className="card flex items-center justify-between border-accent/60 p-4">
+      <Link href="/coach/semana" className="lg:col-start-2 card flex items-center justify-between border-accent/60 p-4">
         <span>
           <span className="h-display block text-2xl">{t("Importar WODs")}</span>
           <span className="text-sm text-muted"><span className="inline-flex items-center gap-1.5"><Icon name="camera" size={14} /> {t("Foto de la pizarra, Word de la plani o texto copiado")}</span></span>
@@ -67,12 +78,12 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
         <span className="text-2xl text-accent">→</span>
       </Link>
 
-      <section className="space-y-3">
+      <section className="space-y-3 lg:col-start-1 lg:row-span-6 lg:row-start-1">
         <h1 className="h-title text-5xl">{t("Nuevo WOD")}</h1>
-        <WodForm defaultDate={defaultDate} defaultPart={defaultPart} />
+        <WodForm defaultDate={defaultDate} defaultPart={defaultPart} back={back} />
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-3 lg:col-start-2">
         <h2 className="h-display text-3xl">{t("Últimos WODs")}</h2>
         <ul className="card divide-y divide-line">
           {(data ?? []).map((w) => (

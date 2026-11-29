@@ -14,8 +14,8 @@ export default async function SemanaPage() {
   // Por defecto, la semana que viene (lo normal es subir la plani antes de que empiece)
   const nextMonday = addDays(mondayOf(todayISO()), 7);
   return (
-    <div className="space-y-4">
-      <Link href="/coach" className="text-sm text-muted hover:text-fg">← Coach</Link>
+    <div className="wide space-y-4">
+      <Link href="/coach" className="text-sm text-muted hover:text-fg lg:hidden">← Coach</Link>
       <h1 className="h-title text-5xl">{t("Importar WODs")}</h1>
       <WeekImport defaultMonday={nextMonday} today={todayISO()} />
     </div>
