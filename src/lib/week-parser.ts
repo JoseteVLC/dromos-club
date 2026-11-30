@@ -224,7 +224,10 @@ function quotedName(lines: string[]): string | null {
 function sectionTitle(head: string): string | null {
   const h = head.trim().replace(/^[#*\s]+/, "");
   if (!new RegExp(`^(?:${SECTION_WORDS})\\b`, "i").test(h)) return null;
-  const name = tidy(h.split(":")[0]);
+  const name = tidy(h.split(":")[0])
+    .replace(/^WOD\s*\d+$/i, "WOD") // «WOD 1» → «WOD»
+    .replace(/\btecnica\b/gi, (w) => (w[0] === "T" ? "Técnica" : "técnica"))
+    .replace(/\/\s*([a-záéíóúñ])/g, (_, c: string) => `/ ${c.toUpperCase()}`); // «Fuerza / técnica» → «Fuerza / Técnica»
   return name || null;
 }
 
@@ -241,7 +244,7 @@ function makeTitle(head: string, bodyLines: string[], part: string): string {
   if (sec) return sec.slice(0, 60);
   const h = tidy(head);
   if (h) return h.slice(0, 60);
-  const f = first.trim().replace(/[:\s]+$/, "").replace(/\s+/g, " ");
+  const f = tidy(first.trim().replace(/[:\s]+$/, "").replace(/\s+/g, " "));
   return (f || `WOD ${part}`).slice(0, 60);
 }
 
@@ -379,7 +382,8 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
     const part = String.fromCharCode(65 + Math.min(n, 25));
     const title = makeTitle(b.head, body, part);
     const headInfo = b.head.replace(/^[^:]*:\s*/, ""); // «WOD: for time» → «for time»
-    const scoreSource = `${b.head.includes(":") ? headInfo : b.head}\n${description}`;
+    // La cabecera entera cuenta («WOD for time: Annie» → For Time)
+    const scoreSource = `${b.head}\n${headInfo}\n${description}`;
     let score_type = guessScoreType(isQuality ? scoreSource.replace(/\bfor\s+quality\b/gi, "") : scoreSource);
     // «For quality» sin otro formato: lo normal es apuntar el peso
     if (isQuality && (!score_type || score_type === "emom")) score_type = /\d\s*(kg|lb|#)|\d\s*%|\bkilos?\b|\bpeso\b|\bheavy\b|\bpesad|\brm\b/i.test(description) ? "load" : "";

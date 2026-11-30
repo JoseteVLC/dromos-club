@@ -8,6 +8,8 @@ export const RESERVED_SLUGS = new Set([
   "nuevo", "nuevo-box", "d", "r", "wod", "coach", "ranking", "historial", "marcas", "medallas", "mensajes", "perfil", "atleta", "avisos",
   "mail", "email", "static", "assets", "cdn", "status", "blog", "help", "soporte", "dromos", "dromosclub", "demo", "test", "dev", "staging",
   "unirse", "cartel", "manual", "dia",
+  // Pantallas añadidas después: si no, /semana o /feed se tomaban por la dirección de un box
+  "semana", "feed", "recuperar", "nueva-contrasena", "fonts",
 ]);
 
 export function isValidSlug(s: string): boolean {

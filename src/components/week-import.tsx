@@ -346,26 +346,63 @@ export function WeekImport({ defaultMonday, today }: { defaultMonday: string; to
 }
 
 // Texto de un PDF, línea a línea (agrupando por la altura en la página). Vacío si es un escaneo sin texto.
+// Plani TC Box (presentación con una página por día, «48 Lunes»): solo se coge el recuadro del WOD de cada día
+// (columna izquierda, encima de Timeline / Logística), sin las notas del entrenador ni la portada.
+const DAY_PAGE = /^\s*\d{1,2}\s+(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s*$/i;
+const BOX_END = /^(timeline|log[ií]stica|objetivo|recuerda)$/i;
+
 async function pdfToText(data: ArrayBuffer): Promise<string> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   const doc = await pdfjs.getDocument({ data }).promise;
+  type Line = { y: number; left: boolean; parts: { x: number; s: string }[] };
+  const text = (l: Line) => l.parts.sort((a, b) => a.x - b.x).map((p) => p.s).join(" ").replace(/\s+/g, " ").trim();
   const pages: string[] = [];
+  const days: string[] = [];
+  const seen = new Set<string>();
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
+    const { width: W, height: H } = page.getViewport({ scale: 1 });
     const content = await page.getTextContent();
-    const lines: { y: number; parts: { x: number; s: string }[] }[] = [];
+    // Líneas por altura (y por columna, para que la izquierda y la derecha no se mezclen)
+    const lines: Line[] = [];
     for (const it of content.items) {
       if (!("str" in it) || !it.str.trim()) continue;
       const x = it.transform[4];
       const y = it.transform[5];
+      const left = x < W * 0.42;
       const tol = Math.max(2, (it.height || 10) / 2);
-      let line = lines.find((l) => Math.abs(l.y - y) <= tol);
-      if (!line) lines.push((line = { y, parts: [] }));
+      let line = lines.find((l) => l.left === left && Math.abs(l.y - y) <= tol);
+      if (!line) lines.push((line = { y, left, parts: [] }));
       line.parts.push({ x, s: it.str });
     }
     lines.sort((a, b) => b.y - a.y);
-    pages.push(lines.map((l) => l.parts.sort((a, b) => a.x - b.x).map((p) => p.s).join(" ").replace(/\s+/g, " ").trim()).join("\n"));
+    const head = lines
+      .filter((l) => l.y > H * 0.85)
+      .flatMap((l) => l.parts)
+      .sort((a, b) => a.x - b.x)
+      .map((p) => p.s)
+      .join(" ");
+    const day = head.match(DAY_PAGE);
+    if (day) {
+      const end = lines.find((l) => l.left && l.y < H * 0.75 && BOX_END.test(text(l)));
+      const box = lines.filter((l) => l.left && l.y < H * 0.78 && l.y > (end ? end.y + 4 : H * 0.52)).map(text).filter(Boolean);
+      const key = `${day[1].toLowerCase()}|${box.join("\n")}`;
+      if (box.length && !seen.has(key)) {
+        seen.add(key);
+        days.push(`${day[1].toUpperCase()}\n${box.join("\n")}`);
+      }
+      continue;
+    }
+    // Resto de PDFs: todo el texto, línea a línea (sin separar columnas)
+    const merged: { y: number; parts: { x: number; s: string }[] }[] = [];
+    for (const l of lines) {
+      const m = merged.find((x) => Math.abs(x.y - l.y) <= 3);
+      if (m) m.parts.push(...l.parts);
+      else merged.push({ y: l.y, parts: [...l.parts] });
+    }
+    pages.push(merged.map((l) => text({ ...l, left: true })).join("\n"));
   }
+  if (days.length) return days.join("\n\n").replace(/\u00a0/g, " ").trim();
   return pages.join("\n").replace(/\u00a0/g, " ").trim();
 }
