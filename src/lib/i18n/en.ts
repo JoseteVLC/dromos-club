@@ -987,5 +987,11 @@ const d: Record<string, string> = {
   "Seleccionadas (marca las casillas)": "Selected (tick the boxes)",
   "Este día": "This day",
   "Toda la semana": "Whole week",
+  "Modo del box": "Box mode",
+  "Completo": "Full",
+  "Sin rankings": "No rankings",
+  "Resultados, clasificación de cada WOD, ranking de puntos y de constancia, feed, medallas y premios.": "Results, leaderboard for each WOD, points and consistency rankings, feed, medals and prizes.",
+  "Para boxes que no quieren tanta competitividad: cada uno apunta sus resultados y hay feed, rachas, medallas y premios, pero sin clasificación ordenada en los WODs ni ranking de puntos.": "For boxes that want less competition: everyone logs their results and there's a feed, streaks, medals and prizes, but no ordered WOD leaderboards or points ranking.",
+  "Quién lo ha hecho": "Who did it",
 };
 export default d;

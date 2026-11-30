@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
-import { memberSince, requireUser } from "@/lib/supabase/server";
+import { hasRankings, memberSince, requireUser } from "@/lib/supabase/server";
 import { addDays, dayHref, dayLabel, isISODate, todayISO } from "@/lib/dates";
 import { rankResults } from "@/lib/scoring";
 import { mondayOf } from "@/lib/week-parser";
@@ -229,6 +229,8 @@ async function StreakRanking({ gender }: { gender: Gender | "all" }) {
 }
 
 export default async function RankingPage({ searchParams }: PageProps<"/ranking">) {
+  // Modos «Sin rankings» y competición: no hay ranking
+  if (!hasRankings((await requireUser()).box)) redirect("/");
   const sp = await searchParams;
   if (sp.p === "racha") {
     const g = (["M", "F"].includes(String(sp.g)) ? sp.g : "all") as Gender | "all";

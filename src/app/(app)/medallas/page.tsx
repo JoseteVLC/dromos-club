@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
 import { syncMedals } from "@/lib/achievements";
-import { LEVEL_STEPS, MEDALS, MEDAL_GROUPS, medalLevel, nextLevelAt } from "@/lib/medals";
+import { LEVEL_STEPS, MEDAL_GROUPS, medalLevel, medalsFor, nextLevelAt } from "@/lib/medals";
 import { MedalBadge } from "@/components/medal-badge";
 import { RankingTabs } from "@/components/ranking-tabs";
 
@@ -14,6 +14,7 @@ export default async function MedallasPage({ searchParams }: PageProps<"/medalla
   const { t, locale } = await getI18n();
   const { progress, owned } = await syncMedals(supabase, user.id, box);
   const prog = new Map(progress.map((p) => [p.code, p]));
+  const MEDALS = medalsFor(box);
   const count = MEDALS.filter((m) => owned.has(m.code)).length;
   const fmt = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -55,7 +56,7 @@ export default async function MedallasPage({ searchParams }: PageProps<"/medalla
         </div>
       </details>
 
-      {MEDAL_GROUPS.map((g) => (
+      {MEDAL_GROUPS.filter((g) => MEDALS.some((m) => m.group === g.value)).map((g) => (
         <section key={g.value} className="space-y-2">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">{t(g.label)}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">

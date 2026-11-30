@@ -5,7 +5,9 @@ import { updateBox } from "@/app/actions";
 import { FormMessage } from "./ui";
 import { useI18n } from "@/lib/i18n/client";
 
-export function BoxSettingsForm({ name, rewards, competition, url }: { name: string; rewards: boolean; competition: boolean; url: string }) {
+export type BoxMode = "full" | "norank" | "competition";
+
+export function BoxSettingsForm({ name, rewards, mode, url }: { name: string; rewards: boolean; mode: BoxMode; url: string }) {
   const [state, action, pending] = useActionState(updateBox, undefined);
   const { t } = useI18n();
   return (
@@ -26,13 +28,24 @@ export function BoxSettingsForm({ name, rewards, competition, url }: { name: str
           <span className="block text-xs text-muted">{t("Imparable, Centurión, Leyenda e Inmortal llevan un premio de tu box. Verás aquí quién lo ha ganado y sus datos de envío.")}</span>
         </span>
       </label>
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="competition" defaultChecked={competition} className="mt-1 h-5 w-5 accent-[var(--accent)]" />
-        <span>
-          <span className="font-semibold">{t("Modo competición")}</span>
-          <span className="block text-xs text-muted">{t("Para equipos de atletas que compiten: sin constancia, medallas, puntos ni ranking, y sin recordatorios de racha. Los atletas solo ven la plani, sus resultados y sus marcas; el equipo tiene la ficha completa de cada uno.")}</span>
-        </span>
-      </label>
+      <fieldset className="space-y-2">
+        <legend className="label">{t("Modo del box")}</legend>
+        {(
+          [
+            ["full", t("Completo"), t("Resultados, clasificación de cada WOD, ranking de puntos y de constancia, feed, medallas y premios.")],
+            ["norank", t("Sin rankings"), t("Para boxes que no quieren tanta competitividad: cada uno apunta sus resultados y hay feed, rachas, medallas y premios, pero sin clasificación ordenada en los WODs ni ranking de puntos.")],
+            ["competition", t("Competición"), t("Para equipos de atletas que compiten: sin constancia, medallas, puntos ni ranking, y sin recordatorios de racha. Los atletas solo ven la plani, sus resultados y sus marcas; el equipo tiene la ficha completa de cada uno.")],
+          ] as const
+        ).map(([v, label, desc]) => (
+          <label key={v} className="flex items-start gap-3 rounded-lg border border-line p-3 text-sm has-[:checked]:border-accent">
+            <input type="radio" name="mode" value={v} defaultChecked={mode === v} className="mt-1 h-5 w-5 accent-[var(--accent)]" />
+            <span>
+              <span className="font-semibold">{label}</span>
+              <span className="block text-xs text-muted">{desc}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <button disabled={pending} className="btn">{pending ? "…" : t("Guardar")}</button>
       {state && <FormMessage state={state} />}
     </form>

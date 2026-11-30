@@ -4,7 +4,7 @@ import { isCoachProfile, requireUser } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
 import { myTrainingDays } from "@/lib/streak-data";
 import { computeStreak } from "@/lib/streaks";
-import { MEDALS } from "@/lib/medals";
+import { medalsFor } from "@/lib/medals";
 import { RM_CATEGORIES, bestPR, formatPR, type Benchmark, type PersonalRecord } from "@/lib/marcas";
 import { Avatar } from "@/components/avatar";
 import { MedalBadge } from "@/components/medal-badge";
@@ -134,11 +134,11 @@ export default async function AtletaPage({ params }: { params: Promise<{ id: str
         <div className="flex items-baseline justify-between">
           <h2 className="h-display text-2xl">{t("Medallas")}</h2>
           <span className="text-sm text-muted">
-            {owned.size}/{MEDALS.length}
+            {owned.size}/{medalsFor(box).length}
           </span>
         </div>
         <ul className="card grid grid-cols-4 gap-3 p-4 sm:grid-cols-5">
-          {MEDALS.map((m) => (
+          {medalsFor(box).map((m) => (
             <li key={m.code} className="text-center" title={t(m.name)}>
               <MedalBadge medal={m} unlocked={owned.has(m.code)} size={58} />
               <div className={`mt-1 truncate text-[10px] ${owned.has(m.code) ? "" : "text-muted"}`}>{t(m.name)}</div>

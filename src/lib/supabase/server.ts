@@ -74,7 +74,7 @@ export const requireUser = cache(async () => {
       .single<Profile>(),
     supabase
       .from("box_members")
-      .select("role, active, pending, joined_at, boxes!inner(id, slug, name, logo_url, accent, rewards_enabled, competition, status, join_code, join_mode)")
+      .select("role, active, pending, joined_at, boxes!inner(id, slug, name, logo_url, accent, rewards_enabled, competition, rankings, status, join_code, join_mode)")
       .eq("user_id", user.id)
       .eq("boxes.slug", slug)
       .maybeSingle<MemberRow>(),
@@ -130,3 +130,6 @@ export function planHorizon(p: Profile | null | undefined, today: string): strin
   d.setUTCDate(d.getUTCDate() + (6 - dow) + (dow === 6 ? 7 : 0));
   return d.toISOString().slice(0, 10);
 }
+
+/** ¿El box tiene clasificaciones (orden en los WODs, ranking de puntos y de constancia, medallas de podio)? */
+export const hasRankings = (box: Pick<Box, "competition" | "rankings">) => !box.competition && box.rankings !== false;

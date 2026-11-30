@@ -209,6 +209,7 @@ export default async function DayPage({ params, searchParams }: PageProps<"/d/[d
         <DayNav date={date} today={today} min={since} max={horizon} />
 
         {!box.competition && <StreakCard
+          rankingLink={box.rankings !== false}
           days={streak.stats.days}
           bestDays={streak.stats.bestDays}
           current={streak.stats.current}
@@ -320,6 +321,7 @@ export default async function DayPage({ params, searchParams }: PageProps<"/d/[d
               reactions={reactions}
               comments={commentCounts}
               competition={box.competition}
+              noRanking={!box.competition && box.rankings === false}
               gender={gender}
               division={shown!.score_type === "load" ? "all" : division}
               score={selected!.score2_type ? score : 1}

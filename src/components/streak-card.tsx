@@ -17,6 +17,7 @@ export function StreakCard({
   week,
   goal,
   hint,
+  rankingLink = true,
 }: {
   /** Días seguidos y su récord */
   days: number;
@@ -28,6 +29,8 @@ export function StreakCard({
   /** Días que hay que entrenar esta semana para que cuente (5, o menos si la semana tiene menos plani) */
   goal: number;
   hint?: string;
+  /** Enlace al ranking de constancia (no en boxes sin rankings) */
+  rankingLink?: boolean;
 }) {
   const [party, setParty] = useState<{ n: number; record: boolean } | null>(null);
   const { t } = useI18n();
@@ -55,7 +58,8 @@ export function StreakCard({
               {days} {days === 1 ? t("día") : t("días")} <span className="text-muted">{t("seguidos")}</span>
             </div>
             <div className="text-xs text-muted">
-              {t("Récord")}: <b className="text-fg">{bestDays}</b> · <Link href="/ranking?p=racha" className="text-accent">{t("Ver constancia →")}</Link>
+              {t("Récord")}: <b className="text-fg">{bestDays}</b>
+              {rankingLink && <> · <Link href="/ranking?p=racha" className="text-accent">{t("Ver constancia →")}</Link></>}
             </div>
           </div>
         </div>

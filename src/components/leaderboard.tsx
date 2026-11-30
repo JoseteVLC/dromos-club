@@ -29,6 +29,7 @@ export async function Leaderboard({
   reactions = {},
   comments = {},
   competition = false,
+  noRanking = false,
 }: {
   wod: Wod;
   results: Result[];
@@ -44,8 +45,16 @@ export async function Leaderboard({
   comments?: Record<string, number>;
   /** Modo competición: sin avisos de medallas ni «fuera de plazo» */
   competition?: boolean;
+  /** Modo «Sin rankings»: quién lo ha hecho y su marca, sin orden por marca ni posiciones */
+  noRanking?: boolean;
 }) {
-  const ranked = rankResults(wod, results, { gender, division, score });
+  const byCreated = new Map(results.map((r) => [r.id, r.created_at ?? ""]));
+  const ranked = noRanking
+    ? // Tu resultado arriba y luego el resto, del último apuntado al primero
+      rankResults(wod, results, { gender: "all", division: "all", score }).sort(
+        (a, b) => Number(b.user_id === userId) - Number(a.user_id === userId) || (byCreated.get(b.id) ?? "").localeCompare(byCreated.get(a.id) ?? ""),
+      )
+    : rankResults(wod, results, { gender, division, score });
   const { t, locale } = await getI18n();
   const closed = isClosed(wod.wod_date);
   const byId = new Map(results.map((r) => [r.id, r]));
@@ -67,7 +76,7 @@ export async function Leaderboard({
   return (
     <section id="leaderboard" className="scroll-mt-20 space-y-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="h-display text-3xl">Leaderboard</h2>
+        <h2 className="h-display text-3xl">{noRanking ? t("Quién lo ha hecho") : "Leaderboard"}</h2>
         <span className="text-xs text-muted">{results.length === 1 ? t("1 resultado") : t("{n} resultados", { n: results.length })}</span>
       </div>
       {wod.score2_type && (
@@ -85,7 +94,7 @@ export async function Leaderboard({
           ))}
         </div>
       )}
-      <div className="flex flex-wrap gap-2" data-noswipe>
+      {!noRanking && <div className="flex flex-wrap gap-2" data-noswipe>
         {GENDERS.map((g) => (
           <Link key={g.value} href={href(g.value, division, score)} scroll={false} replace className={`chip ${gender === g.value ? "chip-on" : ""}`}>
             {t(g.label)}
@@ -97,9 +106,9 @@ export async function Leaderboard({
             {d.label}
           </Link>
         ))}
-      </div>
+      </div>}
 
-      {!competition && <p className="text-xs text-muted">
+      {!competition && !noRanking && <p className="text-xs text-muted">
         {closed
           ? t("🔒 Clasificación cerrada: las medallas de podio ya están repartidas.")
           : t("⏳ Clasificación provisional hasta el {day} a las 23:59. Lo que se meta después sale aquí, pero no cuenta para medallas.", {
@@ -110,7 +119,7 @@ export async function Leaderboard({
       {(() => {
         // Tu posición y percentil (solo lo ves tú), dentro del filtro elegido
         const mine = ranked.find((r) => r.user_id === userId);
-        if (!mine || wod.score_type === "check") return null;
+        if (!mine || wod.score_type === "check" || noRanking) return null;
         const beat = ranked.filter((r) => r.rank > mine.rank).length;
         return (
           <PercentileCard
@@ -144,7 +153,7 @@ export async function Leaderboard({
             const me = r.user_id === userId;
             return (
               <li key={r.id} className={`flex items-center gap-3 px-4 py-3 ${me ? "bg-accent/10" : ""}`}>
-                <span className={`marker w-7 ${r.rank <= 3 && wod.score_type !== "check" ? "text-accent" : "text-muted"}`}>{wod.score_type === "check" ? "✓" : String(r.rank).padStart(2, "0")}</span>
+                <span className={`marker w-7 ${!noRanking && r.rank <= 3 && wod.score_type !== "check" ? "text-accent" : "text-muted"}`}>{wod.score_type === "check" || noRanking ? "✓" : String(r.rank).padStart(2, "0")}</span>
                 <Link href={`/atleta/${r.user_id}`} className="self-start pt-0.5">
                   <Avatar name={r.profiles?.full_name} url={r.profiles?.avatar_url} size={36} />
                 </Link>
@@ -156,7 +165,7 @@ export async function Leaderboard({
                   <div className="flex items-center gap-2 text-xs text-muted">
                     {!competition && wod.score_type !== "load" && <span className="rounded bg-line px-1.5 py-0.5 font-semibold uppercase">{r.division}</span>}
                     {r.profiles?.gender && <span>{r.profiles.gender === "M" ? "♂" : "♀"}</span>}
-                    {!competition && !inTime(wod.wod_date, byId.get(r.id)?.created_at) && (
+                    {!competition && !noRanking && !inTime(wod.wod_date, byId.get(r.id)?.created_at) && (
                       <span className="shrink-0 rounded border border-line px-1 py-0.5" title={t("Metido después del cierre: no cuenta para medallas")}>
                         {t("fuera de plazo")}
                       </span>
@@ -204,7 +213,7 @@ export async function Leaderboard({
       {scaled.length > 0 && (
         <div className="space-y-2 pt-2">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
-            {t("Escalado")} <span className="font-normal normal-case">· {t("sin ranking, cada uno a su manera")}</span>
+            {t("Escalado")} {!noRanking && <span className="font-normal normal-case">· {t("sin ranking, cada uno a su manera")}</span>}
           </h3>
           <ul className="card divide-y divide-line overflow-hidden">
             {scaled.map((r) => {

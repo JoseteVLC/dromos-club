@@ -138,6 +138,8 @@ export type Box = {
   rewards_enabled: boolean;
   /** Modo competición: atletas que compiten, sin gamificación (constancia, medallas, puntos, ranking ni recordatorios de racha). */
   competition: boolean;
+  /** false = modo «Sin rankings»: resultados, feed, medallas y premios, pero sin clasificación de WODs ni ranking de puntos. */
+  rankings: boolean;
   status: "trial" | "active" | "paused";
   join_code: string;
   join_mode: "approval" | "open";

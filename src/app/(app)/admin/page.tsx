@@ -131,7 +131,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <section className="space-y-3 lg:col-start-1">
         <h2 className="h-display text-xl">{t("Tu box")}</h2>
-        <BoxSettingsForm name={box.name} rewards={box.rewards_enabled} competition={box.competition} url={boxUrl(box.slug, base)} />
+        <BoxSettingsForm name={box.name} rewards={box.rewards_enabled} mode={box.competition ? "competition" : box.rankings === false ? "norank" : "full"} url={boxUrl(box.slug, base)} />
       </section>
 
       <div className="lg:col-start-1"><AdminJoin svg={svg} url={qrUrl} mode={box.join_mode} requests={requests} t={t} locale={locale} /></div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { isCoachProfile, requireUser } from "@/lib/supabase/server";
+import { isCoachProfile, requireUser, hasRankings } from "@/lib/supabase/server";
 import { BottomNav, SideNav } from "@/components/bottom-nav";
 import { AppScroller } from "@/components/app-scroller";
 import { getI18n } from "@/lib/i18n/server";
@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     // Así en iPhone el menú no se queda a media pantalla al hacer scroll (pasaba con el menú «fixed»).
     // En el ordenador (lg): menú lateral a la izquierda y contenido ancho, como una web
     <div className={`fixed inset-x-0 bottom-0 flex flex-col lg:flex-row ${process.env.VERCEL_ENV === "preview" ? "top-5" : "top-0"}`}>
-      <SideNav isCoach={isCoach} isAdmin={!!profile?.is_admin} competition={box.competition} boxName={box.name} logo={box.logo_url ?? BRAND.mark} />
+      <SideNav isCoach={isCoach} isAdmin={!!profile?.is_admin} competition={!hasRankings(box)} boxName={box.name} logo={box.logo_url ?? BRAND.mark} />
       <AppScroller>
     <div className="mx-auto flex min-h-full max-w-2xl flex-col lg:max-w-[1600px] lg:px-6">
       <header className="flex items-center justify-between gap-3 px-4 pt-4">
@@ -84,7 +84,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <main className="app-main flex-1 px-4 pb-6 pt-4">{children}</main>
     </div>
       </AppScroller>
-      <BottomNav isCoach={isCoach} competition={box.competition} />
+      <BottomNav isCoach={isCoach} competition={!hasRankings(box)} />
     </div>
   );
 }

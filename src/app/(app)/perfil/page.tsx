@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { after } from "next/server";
 import { syncMedals } from "@/lib/achievements";
-import { MEDALS } from "@/lib/medals";
+import { medalsFor } from "@/lib/medals";
 import { MedalBadge } from "@/components/medal-badge";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { PushSettings } from "@/components/push-settings";
@@ -61,16 +61,16 @@ export default async function PerfilPage({ searchParams }: PageProps<"/perfil">)
 
       {!box.competition && <Link href="/medallas" className="lg:col-start-2 card flex items-center gap-3 p-4">
         <div className="flex -space-x-3">
-          {MEDALS.filter((m) => ownedMedals.has(m.code))
+          {medalsFor(box).filter((m) => ownedMedals.has(m.code))
             .slice(-4)
             .map((m) => (
               <MedalBadge key={m.code} medal={m} unlocked size={40} />
             ))}
-          {ownedMedals.size === 0 && <MedalBadge medal={MEDALS[0]} unlocked={false} size={40} />}
+          {ownedMedals.size === 0 && <MedalBadge medal={medalsFor(box)[0]} unlocked={false} size={40} />}
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 font-semibold"><Icon name="medal" size={18} /> {t("Medallas")}</div>
-          <div className="text-xs text-muted">{t("{a} de {b} desbloqueadas", { a: ownedMedals.size, b: MEDALS.length })}</div>
+          <div className="text-xs text-muted">{t("{a} de {b} desbloqueadas", { a: ownedMedals.size, b: medalsFor(box).length })}</div>
         </div>
         <span className="text-accent">→</span>
       </Link>}

@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { MEDALS, type MedalProgress } from "./medals";
+import { MEDALS, medalsFor, type MedalProgress } from "./medals";
 import { myTrainingDays } from "./streak-data";
 import type { Benchmark, PersonalRecord } from "./marcas";
 import { compareScore, rankResults } from "./scoring";
@@ -265,9 +265,11 @@ export async function computeMedals(supabase: SupabaseClient, userId: string, bo
  */
 export async function syncMedals(supabase: SupabaseClient, userId: string, box: { id: string; slug: string }) {
   // Modo competición: sin medallas
-  const { data: bx } = await supabase.from("boxes").select("competition").eq("id", box.id).maybeSingle<{ competition: boolean }>();
+  const { data: bx } = await supabase.from("boxes").select("competition, rankings").eq("id", box.id).maybeSingle<{ competition: boolean; rankings: boolean }>();
   if (bx?.competition) return { progress: [] as MedalProgress[], owned: new Map<string, string>() };
-  const progress = await computeMedals(supabase, userId, box.id);
+  // Sin rankings: no se ganan las medallas de podio
+  const allowed = new Set(medalsFor(bx ?? {}).map((m) => m.code));
+  const progress = (await computeMedals(supabase, userId, box.id)).filter((p) => allowed.has(p.code));
   const { data: have } = await supabase.from("user_achievements").select("code, unlocked_on, times").eq("user_id", userId).eq("box_id", box.id);
   const owned = new Map((have ?? []).map((h) => [h.code as string, h.unlocked_on as string]));
   const fresh = progress.filter((p) => p.unlockedOn && !owned.has(p.code));

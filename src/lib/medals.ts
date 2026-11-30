@@ -62,3 +62,6 @@ export type MedalProgress = { code: string; progress: number; unlockedOn: string
 export const LEVEL_STEPS = [1, 3, 5, 10];
 export const medalLevel = (times: number) => LEVEL_STEPS.filter((n) => times >= n).length;
 export const nextLevelAt = (times: number) => LEVEL_STEPS.find((n) => n > times) ?? null;
+
+/** Medallas que se pueden ganar en el box: sin rankings, fuera las de podio (Podio, Campeón, Dinastía). */
+export const medalsFor = (box: { rankings?: boolean | null }) => (box.rankings === false ? MEDALS.filter((m) => m.group !== "competicion") : MEDALS);

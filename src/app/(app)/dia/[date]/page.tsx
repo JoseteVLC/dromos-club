@@ -59,6 +59,7 @@ export default async function FullDayPage({ params }: PageProps<"/dia/[date]">) 
         <Link href={`/semana?d=${date}`} className="-mt-2 block text-right text-sm font-semibold text-accent">{t("Ver la semana entera ›")}</Link>
 
         {!box.competition && <StreakCard
+          rankingLink={box.rankings !== false}
           days={streak.stats.days}
           bestDays={streak.stats.bestDays}
           current={streak.stats.current}
@@ -110,7 +111,7 @@ export default async function FullDayPage({ params }: PageProps<"/dia/[date]">) 
                         </form>
                       ) : (
                         <Link href={dayHref(date, { w: w.id })} className="text-sm font-semibold text-accent">
-                          {r ? t("Ver ranking ›") : canLog ? t("Apuntar resultado ›") : t("Ver ›")}
+                          {r ? (box.rankings === false ? t("Ver ›") : t("Ver ranking ›")) : canLog ? t("Apuntar resultado ›") : t("Ver ›")}
                         </Link>
                       )}
                     </div>

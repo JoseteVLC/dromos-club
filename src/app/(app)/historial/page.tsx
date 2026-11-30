@@ -19,7 +19,7 @@ export default async function HistorialPage({ searchParams }: PageProps<"/histor
   const q = String(sp.q ?? "").trim().slice(0, 60);
   const onlyBench = sp.b === "1";
   const months = Math.min(Math.max(Number(sp.m) || 3, 3), 120);
-  const { supabase, user } = await requireUser();
+  const { supabase, user, box } = await requireUser();
   const { t, locale } = await getI18n();
   const today = todayISO();
 
@@ -256,7 +256,7 @@ export default async function HistorialPage({ searchParams }: PageProps<"/histor
                           <div className="text-right">
                             <div className="h-display text-xl tabular-nums">{r.division === "scaled" ? "✓" : formatScore(r.wods, r)}</div>
                             <div className="text-xs text-muted">
-                              {r.division === "scaled" ? t("sin ranking") : t("{rank}º de {total}", { rank: pos.rank, total: pos.total })}
+                              {box.rankings === false ? null : r.division === "scaled" ? t("sin ranking") : t("{rank}º de {total}", { rank: pos.rank, total: pos.total })}
                             </div>
                           </div>
                         </Link>

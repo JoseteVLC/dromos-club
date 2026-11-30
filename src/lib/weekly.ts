@@ -15,7 +15,7 @@ import type { Result, Wod } from "./types";
  * Entrenos de la semana, puesto en el ranking de puntos y cómo ha cambiado, PRs, medallas nuevas
  * y la medalla que tiene más cerca. La IA lo escribe en una frase con gancho; si no hay IA, plantilla.
  */
-type Member = { user_id: string; box_id: string; boxes: { slug: string; name: string } };
+type Member = { user_id: string; box_id: string; boxes: { slug: string; name: string; rankings?: boolean } };
 type Stats = { name: string; box: string; days: number; rank: number | null; prevRank: number | null; total: number; prs: number; medals: string[]; next: { name: string; left: number } | null };
 
 const SYSTEM = `Escribes la notificación del resumen semanal de una app de leaderboard de CrossFit. Con los datos, escribe en español UNA o DOS frases (máximo 150 caracteres en total), cercanas y motivadoras, tuteando, con 1 emoji como mucho. Menciona lo más destacable (PR, medalla, subida en el ranking o constancia) y, si hay, cuánto le falta para la próxima medalla. Si no ha entrenado, anímale a volver sin reñir. Responde solo con el texto.`;
@@ -49,7 +49,7 @@ export async function sendWeeklySummaries(db: SupabaseClient, today: string, use
   const prevStart = addDays(start, -7);
   const [{ data: people }, { data: mems }] = await Promise.all([
     db.from("profiles").select("id, first_name, full_name").in("id", userIds).eq("active", true).eq("notify_weekly", true),
-    db.from("box_members").select("user_id, box_id, boxes!inner(slug, name)").eq("boxes.competition", false).in("user_id", userIds).eq("active", true).eq("pending", false).returns<Member[]>(),
+    db.from("box_members").select("user_id, box_id, boxes!inner(slug, name, rankings)").eq("boxes.competition", false).in("user_id", userIds).eq("active", true).eq("pending", false).returns<Member[]>(),
   ]);
   const person = new Map((people ?? []).map((p) => [p.id as string, p]));
   const byBox = new Map<string, Member[]>();
@@ -91,8 +91,9 @@ export async function sendWeeklySummaries(db: SupabaseClient, today: string, use
           name: (p.first_name || p.full_name || "").split(" ")[0],
           box: m.boxes.name,
           days,
-          rank: rankNow.get(m.user_id) ?? null,
-          prevRank: rankPrev.get(m.user_id) ?? null,
+          // Box «Sin rankings»: sin puesto en el resumen
+          rank: m.boxes.rankings === false ? null : (rankNow.get(m.user_id) ?? null),
+          prevRank: m.boxes.rankings === false ? null : (rankPrev.get(m.user_id) ?? null),
           total,
           prs: (prs ?? []).filter((x) => x.user_id === m.user_id).length,
           medals: (newMedals ?? []).filter((x) => x.user_id === m.user_id).map((x) => MEDALS.find((d) => d.code === x.code)?.name ?? x.code),

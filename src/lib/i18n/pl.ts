@@ -987,5 +987,11 @@ const d: Record<string, string> = {
   "Seleccionadas (marca las casillas)": "Zaznaczone (zaznacz pola)",
   "Este día": "Ten dzień",
   "Toda la semana": "Cały tydzień",
+  "Modo del box": "Tryb boxa",
+  "Completo": "Pełny",
+  "Sin rankings": "Bez rankingów",
+  "Resultados, clasificación de cada WOD, ranking de puntos y de constancia, feed, medallas y premios.": "Wyniki, ranking każdego WODu, ranking punktów i regularności, feed, medale i nagrody.",
+  "Para boxes que no quieren tanta competitividad: cada uno apunta sus resultados y hay feed, rachas, medallas y premios, pero sin clasificación ordenada en los WODs ni ranking de puntos.": "Dla boxów, które nie chcą tyle rywalizacji: każdy zapisuje wyniki, jest feed, serie, medale i nagrody, ale bez rankingów WODów i punktów.",
+  "Quién lo ha hecho": "Kto to zrobił",
 };
 export default d;

@@ -25,7 +25,8 @@ const round05 = (kg: number) => Math.round(kg * 2) / 2;
 export default async function BenchmarkPage({ params, searchParams }: PageProps<"/marcas/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const { supabase, user, profile } = await requireUser();
+  const { supabase, user, profile, box } = await requireUser();
+  const noRanking = !box.competition && box.rankings === false;
   const { t, locale } = await getI18n();
   const { data: b } = await supabase.from("benchmarks").select("*").eq("id", id).maybeSingle<Benchmark>();
   if (!b) notFound();
@@ -141,7 +142,7 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
         )}
       </div>
 
-      {myPos >= 0 && ranking.length > 1 && (
+      {!noRanking && myPos >= 0 && ranking.length > 1 && (
         <PercentileCard
           rank={myPos + 1}
           total={ranking.length}
@@ -214,7 +215,8 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
         </section>
       )}
 
-      <section className="space-y-2">
+      {/* Sin rankings (o competición): cada uno ve sus marcas, sin la clasificación del box */}
+      {!noRanking && <section className="space-y-2">
         <h2 className="h-display text-2xl">{t("Ranking de la comunidad")}</h2>
         <div className="flex gap-2">
           {[
@@ -253,7 +255,7 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
             })}
           </ol>
         )}
-      </section>
+      </section>}
 
       {isCoachProfile(profile) && (
         <details className="space-y-3">
