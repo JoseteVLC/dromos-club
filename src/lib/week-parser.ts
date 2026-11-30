@@ -112,6 +112,9 @@ export function partHeader(line: string): { letter: string; rest: string } | nul
   // «A STRONGMAN», «B Strength: EMOM 28'» (la letra en negrita del Word, sin signo detrás)
   m = t.trim().match(new RegExp(`^([A-H])\\s+((?:${SECTION_WORDS})\\b.*)$`, "i"));
   if (m) return { letter: m[1].toUpperCase(), rest: m[2].trim() };
+  // TrueCoach: «B INTERVALS:», «C PUMPING :», «B TRAINING CULTURE HYBRID “CLASH”» (letra + nombre en mayúsculas)
+  m = t.trim().match(/^([A-H])\s+([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ0-9 &/'".“”«»\-]{2,60}?)\s*:?$/);
+  if (m && /[A-ZÁÉÍÓÚÑ]{3}/.test(m[2])) return { letter: m[1], rest: m[2].trim() };
   return null;
 }
 
@@ -201,7 +204,7 @@ const ACRONYMS = /\b(wod|emom|amrap|rft|rm|t2b|hspu|hsw|bmu|rmu|du|db|kb|ghd|s2o
 function tidy(s: string): string {
   const t = s.replace(/[*_#]+/g, "").replace(/[:\-–—\s]+$/, "").replace(/\s+/g, " ").trim();
   // Respeta lo escrito con mayúsculas normales («Back Squat»); normaliza lo gritado o lo mezclado
-  const caps = t.match(/\b[A-ZÁÉÍÓÚÑ]{3,}\b/g)?.filter((w) => !new RegExp(`^${ACRONYMS.source.slice(3, -3)}$`, "i").test(w)) ?? [];
+  const caps = t.match(/\b[A-ZÁÉÍÓÚÑ]{3,}\b/g)?.filter((w) => !new RegExp(`^(?:${ACRONYMS.source.slice(3, -3)})$`, "i").test(w)) ?? [];
   const shouty = caps.length > 0 || /^[a-záéíóúñ]/.test(t);
   const base = shouty ? t.toLowerCase() : t;
   const cap = base.replace(/(^|:\s+)([a-záéíóúñ])/g, (_, a: string, b: string) => a + b.toUpperCase());
@@ -317,7 +320,9 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
       date = resolveDate(di, weekStart);
       continue;
     }
-    const p = partHeader(raw);
+    // «a) EVERY 1min…» dentro de «A STRENGTH»: subapartado en minúscula, es contenido de la parte
+    const sub: boolean = !!(cur as Block | null)?.lettered && /^\s*[a-h]\s*[).]/.test(raw);
+    const p: ReturnType<typeof partHeader> = sub ? null : partHeader(raw);
     // «A) 1min: max 1DB snatch» dentro de un «EVERY 3MIN» es contenido, no una parte nueva
     if (p && cur && !cur.lettered && hasBody(cur) && /^\d/.test(p.rest)) {
       cur.body.push(raw.trim());
@@ -333,6 +338,11 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
       // Cambio entre calentamiento y trabajo: si el bloque está vacío manda la nueva sección
       // («E · TRABAJO ACCESORIO» + «VUELTA A LA CALMA» → se descarta); si tiene texto, bloque nuevo
       if (cur && cur.head && WARMUP.test(cur.head) !== WARMUP.test(sec)) {
+        // «A RUN:» + «WARM UP FOR QUALITY»: es el formato de esa parte, no otra sección
+        if (cur.lettered && /\bfor\s+quality\b/i.test(sec)) {
+          cur.body.push(sec);
+          continue;
+        }
         if (!hasBody(cur)) {
           cur.head = sec;
           continue;
@@ -387,21 +397,26 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
     const scoreSource = `${b.head}\n${headInfo}\n${description}`;
     let score_type = guessScoreType(isQuality ? scoreSource.replace(/\bfor\s+quality\b/gi, "") : scoreSource);
     // «For quality» sin otro formato: lo normal es apuntar el peso
-    if (isQuality && (!score_type || score_type === "emom")) score_type = /\d\s*(kg|lb|#)|\d\s*%|\bkilos?\b|\bpeso\b|\bheavy\b|\bpesad|\brm\b/i.test(description) ? "load" : "";
+    if (isQuality && (!score_type || score_type === "emom")) score_type = /\d\s*(kg|lb|#)|\d\s*%|\bkilos?\b|\bpeso\b|\bheavy\b|\bpesad|\brm\b/i.test(description) ? "load" : "check";
     // «EL RESULTADO ES: Ax1 + Bx2 + Cx3» dentro de un EMOM/EVERY: el resultado no es un EMOM, que elija el coach
     if (score_type === "emom" && /\b(?:el\s+)?resultado\s+es\b|\bscore\s+is\b/i.test(description)) score_type = "";
     if (score_type === "emom") {
       const all = `${b.head}\n${description}`;
       // «EMOM 30' (AHAP)»: lo que se apunta es el peso
       if (/\bahap\b|as\s+heavy\s+as\s+possible|lo\s+m[aá]s\s+pesado/i.test(all)) score_type = "load";
+      // «20' EMOM: 1' max cal ski / 1' run»: se apuntan las calorías
+      else if (/\bmax\.?\s+cal/i.test(all)) score_type = "calories";
       // «Every 2 min × 4 rounds» con estaciones de reps fijas: no es un EMOM ni hay marca que apuntar → «Hecho»
-      else if (/\bevery\s+(?:[2-9]|\d{2})\s*(?:min|['’])|\be[2-9]mom\b|\bcada\s+(?:[2-9]|\d{2})\s*min/i.test(all) && !/\bmax\b|\bm[aá]ximo\b|for\s*time|por\s+tiempo|\bamrap\b/i.test(all))
+      // EMOM o «every X min» con reps fijas (estaciones UNO/DOS/TRES…): no hay marca que apuntar → «Hecho»
+      else if (!/\bmax\b|\bm[aá]ximo\b|for\s*time|por\s+tiempo|\bamrap\b|\bscore\b|\bresultado\b|\bkg\b|\d\s*%/i.test(all))
         score_type = "check";
     }
     // Ritmo medio: solo si se pide el ritmo por km de forma explícita
     if (!score_type && /\b(?:ritmo\s+medio|avg\s+pace|average\s+pace)\b/i.test(description) && /\/\s*km\b|\bpor\s+km\b/i.test(description)) score_type = "pace";
     // Bloques sin marca (calentamiento, técnica…): solo «hecho», salvo que el texto pida apuntar algo
     if (noMark && (!score_type || score_type === "emom" || WARMUP.test(b.head) || WARMUP.test(firstLine))) score_type = "check";
+    // «5 sets: 6 DB snatch + 4 C2B…» sin nada que medir → «Hecho»
+    if (!score_type && /\b\d+\s*(?:sets|series)\b/i.test(description) && !/\bmax\b|for\s*time|\bamrap\b/i.test(description)) score_type = "check";
     // Dos WODs en el mismo bloque → un solo WOD con dos clasificaciones
     let two: Pick<ParsedPart, "score_name" | "score2_type" | "score2_name" | "note"> = {};
     const pieces = score_type && score_type !== "check" && !isQuality ? scoredPieces(body) : [];
