@@ -17,7 +17,7 @@ import { createClient, isCoachProfile, memberSince, requireAdmin, requireCoach, 
 import { adminDb, hasAdminKey } from "@/lib/supabase/admin";
 import { translateWods } from "@/lib/wod-i18n";
 import { siteUrl } from "@/lib/site";
-import { inviteEmail, sendEmail } from "@/lib/email";
+import { inviteEmail, resetEmail, sendEmail } from "@/lib/email";
 import { randomBytes } from "node:crypto";
 import { formatScore, parseTime } from "@/lib/scoring";
 import { dayHref, isISODate } from "@/lib/dates";
@@ -167,6 +167,39 @@ function checkMedalsLater(supabase: Awaited<ReturnType<typeof requireUser>>["sup
       // Las medallas se recalculan también al abrir el perfil
     }
   });
+}
+
+/**
+ * «¿Has olvidado la contraseña?»: manda un enlace de un solo uso que entra en la app y lleva a
+ * /nueva-contrasena. Responde lo mismo exista o no la cuenta (no se puede averiguar quién está dado de alta).
+ */
+export async function requestPasswordReset(_: ActionState, fd: FormData): Promise<ActionState> {
+  const email = str(fd, "email").toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "El email no es válido." };
+  const done: ActionState = { ok: "Si hay una cuenta con ese email, te hemos enviado un enlace para crear una contraseña nueva. Revisa también el spam." };
+  if (!hasAdminKey()) return { error: "Falta configurar el envío de emails (SMTP o RESEND_API_KEY en Vercel)." };
+  const { data, error } = await adminDb().auth.admin.generateLink({ type: "recovery", email });
+  const hash = data?.properties?.hashed_token;
+  if (error || !hash) return done;
+  const { t } = await getI18n();
+  const site = await siteUrl();
+  const link = `${site}/auth/callback?token_hash=${encodeURIComponent(hash)}&type=recovery&next=${encodeURIComponent("/nueva-contrasena")}`;
+  const err = await sendEmail({ to: email, ...resetEmail({ brand: BRAND.name, link, t }), replyTo: null });
+  if (err) return { error: "No se ha podido enviar el email: {msg}", vars: { msg: err } };
+  return done;
+}
+
+/** Contraseña nueva tras el enlace del email (ya con sesión). */
+export async function setNewPassword(_: ActionState, fd: FormData): Promise<ActionState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "El enlace no es válido o ha caducado. Pide otro." };
+  const password = str(fd, "password");
+  if (password.length < 6) return { error: "Mínimo 6 caracteres." };
+  if (password !== str(fd, "password2")) return { error: "Las contraseñas no coinciden." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: authError(error.message) };
+  redirect("/");
 }
 
 export async function updatePassword(_: ActionState, fd: FormData): Promise<ActionState> {

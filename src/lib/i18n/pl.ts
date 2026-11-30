@@ -969,5 +969,17 @@ const d: Record<string, string> = {
   "Tiene más de dos WODs: solo van los dos primeros como clasificaciones.": "Ma więcej niż dwa WODy: jako rankingi idą tylko dwa pierwsze.",
   "Tiene dos WODs For Time: el segundo no puede ir como segundo score. Si quieres dos clasificaciones, cópialo como otra parte.": "Są dwa WODy For Time: drugi nie może być drugim wynikiem. Jeśli chcesz dwa rankingi, skopiuj go jako kolejną część.",
   "Ninguno": "Brak",
+  "¿Has olvidado la contraseña?": "Nie pamiętasz hasła?",
+  "Pon tu email y te mandamos un enlace para crear una contraseña nueva.": "Podaj swój email, a wyślemy ci link do utworzenia nowego hasła.",
+  "Enviar enlace": "Wyślij link",
+  "Volver a entrar": "Wróć do logowania",
+  "Crea tu contraseña nueva": "Utwórz nowe hasło",
+  "Guardar y entrar": "Zapisz i wejdź",
+  "Si hay una cuenta con ese email, te hemos enviado un enlace para crear una contraseña nueva. Revisa también el spam.": "Jeśli istnieje konto z tym adresem, wysłaliśmy link do utworzenia nowego hasła. Sprawdź też spam.",
+  "El enlace no es válido o ha caducado. Pide otro.": "Link jest nieprawidłowy lub wygasł. Poproś o nowy.",
+  "Crea una contraseña nueva en {brand}": "Utwórz nowe hasło w {brand}",
+  "Has pedido entrar en {brand} con una contraseña nueva. Pulsa el botón y elígela.": "Poprosiłeś o wejście do {brand} z nowym hasłem. Naciśnij przycisk i je wybierz.",
+  "Crear contraseña nueva": "Utwórz nowe hasło",
+  "El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú, ignora este email: tu contraseña no cambia.": "Link wygasa po 1 godzinie i działa tylko raz. Jeśli to nie ty, zignoruj ten email: hasło się nie zmieni.",
 };
 export default d;

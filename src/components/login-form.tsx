@@ -23,6 +23,9 @@ export function LoginForm({ next = "" }: { next?: string }) {
         <FormMessage state={state} />
         <SubmitButton className="w-full">{t("Entrar")}</SubmitButton>
       </form>
+      <p className="text-center text-sm">
+        <a href="/recuperar" className="text-accent underline">{t("¿Has olvidado la contraseña?")}</a>
+      </p>
       <p className="text-center text-xs text-muted">
         {t("El acceso es por invitación de tu box. Si tu box usa {app} y aún no tienes cuenta, pídesela a tu coach.")}
       </p>

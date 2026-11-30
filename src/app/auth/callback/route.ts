@@ -16,5 +16,8 @@ export async function GET(request: NextRequest) {
   } else if (tokenHash && type) {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
-  return NextResponse.redirect(new URL(ok ? "/" : "/login?error=confirm", origin));
+  // ?next= solo rutas internas (p. ej. /nueva-contrasena tras «¿Has olvidado la contraseña?»)
+  const next = searchParams.get("next") ?? "";
+  const dest = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  return NextResponse.redirect(new URL(ok ? dest : "/login?error=confirm", origin));
 }

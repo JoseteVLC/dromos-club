@@ -105,3 +105,23 @@ ${points
   const text = [t("¡Hola, {name}!", { name: o.name }), "", intro, "", ...points.map((p) => `· ${p}`), "", `${cta}: ${o.link}`, "", t("Solo tienes que elegir tu contraseña y ya estás dentro. Después, añádela a la pantalla de inicio del móvil para tenerla como una app.")].join("\n");
   return { subject, html, text };
 }
+
+/** Email de «crear una contraseña nueva» (enlace de un solo uso). */
+export function resetEmail(o: { brand: string; link: string; t: (k: string, v?: Record<string, string | number>) => string }) {
+  const { t } = o;
+  const subject = t("Crea una contraseña nueva en {brand}", { brand: o.brand });
+  const intro = t("Has pedido entrar en {brand} con una contraseña nueva. Pulsa el botón y elígela.", { brand: o.brand });
+  const cta = t("Crear contraseña nueva");
+  const note = t("El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú, ignora este email: tu contraseña no cambia.");
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const html = `<!doctype html><html><body style="margin:0;background:#0c0d10;font-family:Arial,Helvetica,sans-serif;color:#f2f2f2">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" style="max-width:480px;background:#15171c;border-radius:16px;padding:28px">
+<tr><td style="font-size:22px;font-weight:bold;text-transform:uppercase;padding-bottom:16px">${esc(o.brand)}</td></tr>
+<tr><td style="font-size:15px;line-height:1.5;padding-bottom:24px">${esc(intro)}</td></tr>
+<tr><td align="center" style="padding-bottom:24px"><a href="${esc(o.link)}" style="display:inline-block;background:#c8f135;color:#0c0d10;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:10px">${esc(cta)}</a></td></tr>
+<tr><td style="font-size:12px;line-height:1.5;color:#9aa0aa">${esc(note)}</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `${intro}\n\n${cta}: ${o.link}\n\n${note}`;
+  return { subject, html, text };
+}

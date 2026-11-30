@@ -969,5 +969,17 @@ const d: Record<string, string> = {
   "Tiene más de dos WODs: solo van los dos primeros como clasificaciones.": "It has more than two WODs: only the first two are used as leaderboards.",
   "Tiene dos WODs For Time: el segundo no puede ir como segundo score. Si quieres dos clasificaciones, cópialo como otra parte.": "It has two For Time WODs: the second can't be a second score. If you want two leaderboards, copy it as another part.",
   "Ninguno": "None",
+  "¿Has olvidado la contraseña?": "Forgot your password?",
+  "Pon tu email y te mandamos un enlace para crear una contraseña nueva.": "Enter your email and we'll send you a link to create a new password.",
+  "Enviar enlace": "Send link",
+  "Volver a entrar": "Back to sign in",
+  "Crea tu contraseña nueva": "Create your new password",
+  "Guardar y entrar": "Save and sign in",
+  "Si hay una cuenta con ese email, te hemos enviado un enlace para crear una contraseña nueva. Revisa también el spam.": "If there's an account with that email, we've sent you a link to create a new password. Check your spam folder too.",
+  "El enlace no es válido o ha caducado. Pide otro.": "The link isn't valid or has expired. Request another one.",
+  "Crea una contraseña nueva en {brand}": "Create a new password for {brand}",
+  "Has pedido entrar en {brand} con una contraseña nueva. Pulsa el botón y elígela.": "You asked to sign in to {brand} with a new password. Tap the button and choose it.",
+  "Crear contraseña nueva": "Create new password",
+  "El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú, ignora este email: tu contraseña no cambia.": "The link expires in 1 hour and works only once. If you didn't request it, ignore this email: your password won't change.",
 };
 export default d;

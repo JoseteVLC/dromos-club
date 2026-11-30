@@ -969,6 +969,18 @@ const d: Record<string, string> = {
   "Tiene más de dos WODs: solo van los dos primeros como clasificaciones.": "Il y a plus de deux WODs : seuls les deux premiers servent de classements.",
   "Tiene dos WODs For Time: el segundo no puede ir como segundo score. Si quieres dos clasificaciones, cópialo como otra parte.": "Il y a deux WODs For Time : le second ne peut pas être un second score. Pour deux classements, copie-le comme une autre partie.",
   "Ninguno": "Aucun",
+  "¿Has olvidado la contraseña?": "Mot de passe oublié ?",
+  "Pon tu email y te mandamos un enlace para crear una contraseña nueva.": "Saisis ton email et nous t'enverrons un lien pour créer un nouveau mot de passe.",
+  "Enviar enlace": "Envoyer le lien",
+  "Volver a entrar": "Retour à la connexion",
+  "Crea tu contraseña nueva": "Crée ton nouveau mot de passe",
+  "Guardar y entrar": "Enregistrer et entrer",
+  "Si hay una cuenta con ese email, te hemos enviado un enlace para crear una contraseña nueva. Revisa también el spam.": "S'il existe un compte avec cet email, nous t'avons envoyé un lien pour créer un nouveau mot de passe. Vérifie aussi les spams.",
+  "El enlace no es válido o ha caducado. Pide otro.": "Le lien n'est pas valide ou a expiré. Demandes-en un autre.",
+  "Crea una contraseña nueva en {brand}": "Crée un nouveau mot de passe pour {brand}",
+  "Has pedido entrar en {brand} con una contraseña nueva. Pulsa el botón y elígela.": "Tu as demandé à entrer dans {brand} avec un nouveau mot de passe. Appuie sur le bouton et choisis-le.",
+  "Crear contraseña nueva": "Créer un nouveau mot de passe",
+  "El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú, ignora este email: tu contraseña no cambia.": "Le lien expire dans 1 heure et ne sert qu'une fois. Si tu ne l'as pas demandé, ignore cet email : ton mot de passe ne change pas.",
 };
 
 export default d;
