@@ -7,6 +7,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { localizeWods } from "@/lib/wod-i18n";
 import { Icon } from "@/components/icon";
 import { WeekGrid } from "@/components/week-grid";
+import { DeleteWeek } from "@/components/delete-days";
 
 /**
  * La semana entera como un calendario: los 7 días en columnas (en el móvil, uno debajo de otro),
@@ -81,6 +82,7 @@ export default async function WeekPage({ searchParams }: PageProps<"/semana">) {
       </div>
 
       <WeekGrid days={days} wods={wods} myResult={myResult} counts={counts} isCoach={isCoach} today={today} monday={monday} since={since} horizon={horizon} t={t} locale={locale} />
+      {isCoach && <DeleteWeek monday={monday} sunday={days[6]} count={wods.length} />}
     </div>
   );
 }

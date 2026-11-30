@@ -43,3 +43,30 @@ export function DeleteDays({ date, monday, sunday, dayCount, weekCount }: { date
     </div>
   );
 }
+
+/** Coach, en la vista Semana: borrar toda la semana (pide confirmación). */
+export function DeleteWeek({ monday, sunday, count }: { monday: string; sunday: string; count: number }) {
+  const { t } = useI18n();
+  const [ask, setAsk] = useState(false);
+  if (!count) return null;
+  return (
+    <div className="flex justify-end">
+      {ask ? (
+        <form action={deleteWodsRange} className="card w-full max-w-md space-y-3 border-red-500/30 p-4">
+          <input type="hidden" name="from" value={monday} />
+          <input type="hidden" name="to" value={sunday} />
+          <input type="hidden" name="back" value={`/semana?d=${monday}`} />
+          <p className="text-sm">{t("¿Borrar toda la semana? Se borran {n} partes y los resultados que haya apuntados. No se puede deshacer.", { n: count })}</p>
+          <div className="flex gap-2">
+            <button className="btn flex-1 bg-red-600 text-white">{t("Sí, borrar")}</button>
+            <button type="button" onClick={() => setAsk(false)} className="btn-ghost flex-1">{t("Cancelar")}</button>
+          </div>
+        </form>
+      ) : (
+        <button type="button" onClick={() => setAsk(true)} className="btn-ghost text-sm text-red-400">
+          {t("Borrar esta semana")}
+        </button>
+      )}
+    </div>
+  );
+}

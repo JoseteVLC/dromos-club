@@ -382,6 +382,7 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
     const part = String.fromCharCode(65 + Math.min(n, 25));
     const title = makeTitle(b.head, body, part);
     const headInfo = b.head.replace(/^[^:]*:\s*/, ""); // «WOD: for time» → «for time»
+    const headDetail = b.head.includes(":") && title !== tidy(b.head) ? headInfo.trim() : "";
     // La cabecera entera cuenta («WOD for time: Annie» → For Time)
     const scoreSource = `${b.head}\n${headInfo}\n${description}`;
     let score_type = guessScoreType(isQuality ? scoreSource.replace(/\bfor\s+quality\b/gi, "") : scoreSource);
@@ -389,6 +390,14 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
     if (isQuality && (!score_type || score_type === "emom")) score_type = /\d\s*(kg|lb|#)|\d\s*%|\bkilos?\b|\bpeso\b|\bheavy\b|\bpesad|\brm\b/i.test(description) ? "load" : "";
     // «EL RESULTADO ES: Ax1 + Bx2 + Cx3» dentro de un EMOM/EVERY: el resultado no es un EMOM, que elija el coach
     if (score_type === "emom" && /\b(?:el\s+)?resultado\s+es\b|\bscore\s+is\b/i.test(description)) score_type = "";
+    if (score_type === "emom") {
+      const all = `${b.head}\n${description}`;
+      // «EMOM 30' (AHAP)»: lo que se apunta es el peso
+      if (/\bahap\b|as\s+heavy\s+as\s+possible|lo\s+m[aá]s\s+pesado/i.test(all)) score_type = "load";
+      // «Every 2 min × 4 rounds» con estaciones de reps fijas: no es un EMOM ni hay marca que apuntar → «Hecho»
+      else if (/\bevery\s+(?:[2-9]|\d{2})\s*(?:min|['’])|\be[2-9]mom\b|\bcada\s+(?:[2-9]|\d{2})\s*min/i.test(all) && !/\bmax\b|\bm[aá]ximo\b|for\s*time|por\s+tiempo|\bamrap\b/i.test(all))
+        score_type = "check";
+    }
     // Ritmo medio: solo si se pide el ritmo por km de forma explícita
     if (!score_type && /\b(?:ritmo\s+medio|avg\s+pace|average\s+pace)\b/i.test(description) && /\/\s*km\b|\bpor\s+km\b/i.test(description)) score_type = "pace";
     // Bloques sin marca (calentamiento, técnica…): solo «hecho», salvo que el texto pida apuntar algo
@@ -419,7 +428,8 @@ export function parseWeek(text: string, weekStart: string): ParsedWeek {
       wod_date: b.date,
       part,
       title,
-      description,
+      // El título se queda en el nombre del bloque («WOD»): lo que decía la cabecera («Every 2 min × 4 rounds (32')») va arriba del texto
+      description: headDetail && !description.toLowerCase().includes(headDetail.toLowerCase()) ? `${headDetail}\n${description}`.trim() : description,
       score_type,
       time_cap: score_type === "for_time" ? guessTimeCap(description) : "",
       is_benchmark: false,
