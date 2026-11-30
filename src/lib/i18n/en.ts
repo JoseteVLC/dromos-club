@@ -981,5 +981,11 @@ const d: Record<string, string> = {
   "Has pedido entrar en {brand} con una contraseña nueva. Pulsa el botón y elígela.": "You asked to sign in to {brand} with a new password. Tap the button and choose it.",
   "Crear contraseña nueva": "Create new password",
   "El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú, ignora este email: tu contraseña no cambia.": "The link expires in 1 hour and works only once. If you didn't request it, ignore this email: your password won't change.",
+  "¿Borrar las {n} partes seleccionadas? Se borran también sus resultados. No se puede deshacer.": "Delete the {n} selected parts? Their results are deleted too. This can't be undone.",
+  "¿Borrar el {day}? Se borran {n} partes y los resultados que haya apuntados. No se puede deshacer.": "Delete {day}? {n} parts and any logged results will be deleted. This can't be undone.",
+  "Seleccionadas ({n})": "Selected ({n})",
+  "Seleccionadas (marca las casillas)": "Selected (tick the boxes)",
+  "Este día": "This day",
+  "Toda la semana": "Whole week",
 };
 export default d;

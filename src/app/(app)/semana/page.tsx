@@ -82,7 +82,14 @@ export default async function WeekPage({ searchParams }: PageProps<"/semana">) {
       </div>
 
       <WeekGrid days={days} wods={wods} myResult={myResult} counts={counts} isCoach={isCoach} today={today} monday={monday} since={since} horizon={horizon} t={t} locale={locale} />
-      {isCoach && <DeleteWeek monday={monday} sunday={days[6]} count={wods.length} />}
+      {isCoach && (
+        <DeleteWeek
+          monday={monday}
+          sunday={days[6]}
+          count={wods.length}
+          days={days.map((d) => ({ date: d, label: fmt(d, { weekday: "long", day: "numeric" }), n: wods.filter((w) => w.wod_date === d).length }))}
+        />
+      )}
     </div>
   );
 }

@@ -73,7 +73,11 @@ export function WeekGrid({
                     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 whitespace-nowrap border-t border-line px-3 py-2 text-xs">
                       {isCoach ? (
                         <>
-                          <span className="text-muted">{(counts.get(w.id) ?? 0) === 1 ? t("1 resultado") : t("{n} resultados", { n: counts.get(w.id) ?? 0 })}</span>
+                          <label className="inline-flex cursor-pointer items-center gap-1.5 text-muted">
+                            {/* Selección para «Borrar seleccionados» (formulario de la barra de abajo) */}
+                            <input type="checkbox" name="ids" value={w.id} form="wk-del" className="size-4 accent-[var(--accent)]" />
+                            {(counts.get(w.id) ?? 0) === 1 ? t("1 resultado") : t("{n} resultados", { n: counts.get(w.id) ?? 0 })}
+                          </label>
                           <Link href={`/coach/${w.id}?back=${encodeURIComponent(`/semana?d=${monday}`)}`} className="inline-flex items-center gap-1 font-semibold text-accent">
                             <Icon name="pencil" size={12} /> {t("Editar")}
                           </Link>

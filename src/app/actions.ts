@@ -622,6 +622,26 @@ export async function deleteWod(fd: FormData) {
   redirect(dayHref(str(fd, "wod_date")));
 }
 
+/** Coach: borra las partes seleccionadas en la vista Semana y vuelve a poner las letras de esos días (A, B…). */
+export async function deleteWodsByIds(fd: FormData) {
+  const { supabase, box } = await requireCoach();
+  const ids = fd.getAll("ids").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 200);
+  const back = str(fd, "back");
+  if (ids.length) {
+    const { data: gone } = await supabase.from("wods").select("wod_date").eq("box_id", box.id).in("id", ids).returns<{ wod_date: string }[]>();
+    await supabase.from("wods").delete().eq("box_id", box.id).in("id", ids);
+    for (const date of new Set((gone ?? []).map((g) => g.wod_date))) {
+      const { data: rest } = await supabase.from("wods").select("id, part").eq("box_id", box.id).eq("wod_date", date).order("part").returns<{ id: string; part: string }[]>();
+      for (const [i, w] of (rest ?? []).filter((x) => /^[A-Z]$/.test(x.part)).entries()) {
+        const want = String.fromCharCode(65 + i);
+        if (w.part !== want) await supabase.from("wods").update({ part: want }).eq("id", w.id);
+      }
+    }
+    revalidatePath("/", "layout");
+  }
+  redirect(back.startsWith("/") ? back : "/semana");
+}
+
 /** Coach: borra todas las partes entre dos fechas (un día o una semana). Los resultados se van con ellas. */
 export async function deleteWodsRange(fd: FormData) {
   const { supabase, box } = await requireCoach();

@@ -981,5 +981,11 @@ const d: Record<string, string> = {
   "Has pedido entrar en {brand} con una contraseña nueva. Pulsa el botón y elígela.": "Poprosiłeś o wejście do {brand} z nowym hasłem. Naciśnij przycisk i je wybierz.",
   "Crear contraseña nueva": "Utwórz nowe hasło",
   "El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú, ignora este email: tu contraseña no cambia.": "Link wygasa po 1 godzinie i działa tylko raz. Jeśli to nie ty, zignoruj ten email: hasło się nie zmieni.",
+  "¿Borrar las {n} partes seleccionadas? Se borran también sus resultados. No se puede deshacer.": "Usunąć {n} zaznaczonych części? Ich wyniki też zostaną usunięte. Nie można tego cofnąć.",
+  "¿Borrar el {day}? Se borran {n} partes y los resultados que haya apuntados. No se puede deshacer.": "Usunąć {day}? Zostanie usuniętych {n} części i zapisane wyniki. Nie można tego cofnąć.",
+  "Seleccionadas ({n})": "Zaznaczone ({n})",
+  "Seleccionadas (marca las casillas)": "Zaznaczone (zaznacz pola)",
+  "Este día": "Ten dzień",
+  "Toda la semana": "Cały tydzień",
 };
 export default d;
