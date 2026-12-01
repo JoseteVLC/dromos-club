@@ -1000,5 +1000,9 @@ const d: Record<string, string> = {
   "Aquí verás todo lo que te llegue: comentarios, reacciones, mensajes, medallas y nuevos seguidores.": "Everything you get will show up here: comments, reactions, messages, medals and new followers.",
   "te ha retado": "challenged you",
   "ha aceptado tu reto": "accepted your challenge",
+  "Master": "Master",
+  "RX/Master": "RX/Master",
+  "Soy atleta master (40 años o más)": "I'm a master athlete (40 or older)",
+  "Sales también en la clasificación «Master» de cada WOD y del ranking, además de la general.": "You'll also appear in the «Master» leaderboard of each WOD and in the ranking, as well as the overall one.",
 };
 export default d;

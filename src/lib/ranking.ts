@@ -1,5 +1,5 @@
 import { rankResults } from "./scoring";
-import type { Gender, Result, Wod } from "./types";
+import { type Gender, type Result, type Wod, type GenderFilter, matchGender } from "./types";
 
 export type Standing = {
   user_id: string;
@@ -33,7 +33,7 @@ export function wodPoints(rank: number, n: number): number {
  * WODs con clasificación: `wodPoints`. Empates comparten posición y puntos.
  * Escalado: 1 punto. Partes de «Hecho»: 1 punto al día como mucho, aunque el día tenga varias.
  */
-export function computeStandings(wods: Wod[], results: Result[], gender: Gender | "all" = "all"): Standing[] {
+export function computeStandings(wods: Wod[], results: Result[], gender: GenderFilter = "all"): Standing[] {
   const byWod = new Map<string, Result[]>();
   for (const r of results) byWod.set(r.wod_id, [...(byWod.get(r.wod_id) ?? []), r]);
 
@@ -69,7 +69,7 @@ export function computeStandings(wods: Wod[], results: Result[], gender: Gender 
     }
     // Escalados: sin posición, pero 1 punto por participar
     for (const r of byWod.get(w.id) ?? []) {
-      if (r.division !== "scaled" || (gender !== "all" && r.profiles?.gender !== gender)) continue;
+      if (r.division !== "scaled" || !matchGender(r.profiles, gender)) continue;
       const s = entry(r);
       s.points += 1;
       s.wods += 1;

@@ -16,6 +16,8 @@ export type Profile = {
   id: string;
   full_name: string;
   gender: Gender | null;
+  /** Atleta master (40+): sale también en la clasificación «Master» */
+  is_master?: boolean;
   role: "athlete" | "coach";
   is_admin?: boolean;
   active?: boolean;
@@ -84,7 +86,7 @@ export type Result = {
   photo_path?: string | null;
   /** Esfuerzo percibido del 1 al 10 (opcional) */
   effort?: number | null;
-  profiles?: Pick<Profile, "full_name" | "gender"> & { avatar_url?: string | null } | null;
+  profiles?: Pick<Profile, "full_name" | "gender"> & { avatar_url?: string | null; is_master?: boolean | null } | null;
 };
 
 export const SCORE_TYPES: Record<
@@ -107,7 +109,7 @@ export const PR_SCORE_TYPES = (Object.keys(SCORE_TYPES) as ScoreType[]).filter((
 
 export const DIVISIONS: { value: Division; label: string }[] = [
   { value: "elite", label: "Elite" },
-  { value: "rx", label: "RX" },
+  { value: "rx", label: "RX/Master" },
   { value: "scaled", label: "Escalado" },
 ];
 /** Solo Elite y RX tienen ranking; los escalados salen aparte, sin posición. */
@@ -144,3 +146,15 @@ export type Box = {
   join_code: string;
   join_mode: "approval" | "open";
 };
+
+/** Filtro de clasificación: absoluto, chicos, chicas o solo atletas master (40+, de las dos categorías). */
+export type GenderFilter = Gender | "all" | "master";
+export const matchGender = (p: { gender?: Gender | null; is_master?: boolean | null } | null | undefined, g: GenderFilter) =>
+  g === "all" || (g === "master" ? !!p?.is_master : p?.gender === g);
+export const GENDER_FILTERS: { value: GenderFilter; label: string }[] = [
+  { value: "all", label: "Absoluto" },
+  { value: "M", label: "Chicos" },
+  { value: "F", label: "Chicas" },
+  { value: "master", label: "Master" },
+];
+export const parseGenderFilter = (v: unknown): GenderFilter => (["M", "F", "master"].includes(String(v)) ? (String(v) as GenderFilter) : "all");

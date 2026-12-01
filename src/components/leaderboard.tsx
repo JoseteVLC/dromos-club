@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Avatar } from "./avatar";
 import { MIN_FOR_PERCENTILE, PercentileCard } from "./percentile-card";
 import { formatScore, formatScore2, rankResults } from "@/lib/scoring";
-import { RANKED_DIVISIONS, SCORE_TYPES, wodDivisions, type Division, type Gender, type Result, type Wod } from "@/lib/types";
+import { RANKED_DIVISIONS, SCORE_TYPES, wodDivisions, type Division, type Result, type Wod, GENDER_FILTERS, type GenderFilter, matchGender } from "@/lib/types";
 import { deleteResult } from "@/app/actions";
 import { Reactions, type ReactionSummary } from "./reactions";
 import { ConfirmDelete } from "./ui";
@@ -11,11 +11,7 @@ import { closeDay, inTime, isClosed } from "@/lib/closing";
 import { longDate } from "@/lib/dates";
 import { Icon } from "@/components/icon";
 
-const GENDERS: { value: Gender | "all"; label: string }[] = [
-  { value: "all", label: "Absoluto" },
-  { value: "M", label: "Chicos" },
-  { value: "F", label: "Chicas" },
-];
+const GENDERS = GENDER_FILTERS;
 
 export async function Leaderboard({
   wod,
@@ -35,7 +31,7 @@ export async function Leaderboard({
   results: Result[];
   userId: string;
   isCoach: boolean;
-  gender: Gender | "all";
+  gender: GenderFilter;
   division: Division | "all";
   /** 1 = score principal, 2 = segundo score (si el WOD lo tiene) */
   score?: 1 | 2;
@@ -70,7 +66,7 @@ export async function Leaderboard({
       : wod.score2_name || t(SCORE_TYPES[wod.score2_type!].label);
   const scaled =
     division === "all"
-      ? results.filter((r) => r.division === "scaled" && (gender === "all" || r.profiles?.gender === gender))
+      ? results.filter((r) => r.division === "scaled" && matchGender(r.profiles, gender))
       : [];
 
   return (

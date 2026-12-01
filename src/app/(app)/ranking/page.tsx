@@ -8,6 +8,7 @@ import { mondayOf } from "@/lib/week-parser";
 import { computeStandings } from "@/lib/ranking";
 import { streakStandings } from "@/lib/streak-data";
 import type { Gender, Result, Wod } from "@/lib/types";
+import { GENDER_FILTERS, parseGenderFilter } from "@/lib/types";
 import { getI18n } from "@/lib/i18n/server";
 import { RankingTabs } from "@/components/ranking-tabs";
 import { Icon } from "@/components/icon";
@@ -40,7 +41,7 @@ async function resultsBetween(supabase: Awaited<ReturnType<typeof requireUser>>[
   for (let from = 0; ; from += 1000) {
     const { data } = await supabase
       .from("results")
-      .select("*, profiles!results_user_id_fkey(full_name, gender, avatar_url), wods!inner(wod_date, published)")
+      .select("*, profiles!results_user_id_fkey(full_name, gender, is_master, avatar_url), wods!inner(wod_date, published)")
       .gte("wods.wod_date", start)
       .lte("wods.wod_date", end)
       .eq("wods.published", true)
@@ -244,7 +245,7 @@ export default async function RankingPage({ searchParams }: PageProps<"/ranking"
   const period: Period = sp.p === "month" ? "month" : sp.p === "year" ? "year" : "week";
   const today = todayISO();
   const ref = isISODate(String(sp.ref)) ? String(sp.ref) : today;
-  const gender = (["M", "F"].includes(String(sp.g)) ? sp.g : "all") as Gender | "all";
+  const gender = parseGenderFilter(sp.g);
   const { start, end, prev, next } = periodRange(period, ref);
   const current = periodRange(period, today).start === start;
   const { t, locale } = await getI18n();
@@ -305,11 +306,7 @@ export default async function RankingPage({ searchParams }: PageProps<"/ranking"
       )}
 
       <div className="flex gap-2">
-        {[
-          { value: "all", label: "Absoluto" },
-          { value: "M", label: "Chicos" },
-          { value: "F", label: "Chicas" },
-        ].map((g) => (
+        {GENDER_FILTERS.map((g) => (
           <Link key={g.value} href={href({ g: g.value })} replace className={`chip ${gender === g.value ? "chip-on" : ""}`}>
             {t(g.label)}
           </Link>

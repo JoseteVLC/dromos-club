@@ -14,7 +14,7 @@ import { myStreak } from "@/lib/streak-data";
 import { StreakCard } from "@/components/streak-card";
 import { WEEK_GOAL } from "@/lib/streaks";
 import { formatScore, formatTime } from "@/lib/scoring";
-import { DIVISIONS, SCORE_TYPES, type Division, type Gender, type Result, type Wod } from "@/lib/types";
+import { DIVISIONS, SCORE_TYPES, type Division, type Result, type Wod, parseGenderFilter } from "@/lib/types";
 import { DayNav, SwipeDays } from "@/components/day-nav";
 import { ResultForm } from "@/components/result-form";
 import { Leaderboard } from "@/components/leaderboard";
@@ -29,7 +29,7 @@ export default async function DayPage({ params, searchParams }: PageProps<"/d/[d
   const { date } = await params;
   if (!isISODate(date)) notFound();
   const sp = await searchParams;
-  const gender = (["M", "F"].includes(String(sp.g)) ? sp.g : "all") as Gender | "all";
+  const gender = parseGenderFilter(sp.g);
   const divisionParam = (["elite", "rx"].includes(String(sp.d)) ? sp.d : "all") as Division | "all";
   const score = (sp.s === "2" ? 2 : 1) as 1 | 2;
 
@@ -108,7 +108,7 @@ export default async function DayPage({ params, searchParams }: PageProps<"/d/[d
     ? Promise.all([
         supabase
           .from("results")
-          .select("*, profiles!results_user_id_fkey(full_name, gender, avatar_url), reactions(user_id, emoji), result_comments(count)")
+          .select("*, profiles!results_user_id_fkey(full_name, gender, is_master, avatar_url), reactions(user_id, emoji), result_comments(count)")
           .eq("wod_id", selected.id)
           .returns<Row[]>(),
         supabase.from("results").select("wod_id").eq("user_id", user.id).in("wod_id", wods.map((w) => w.id)),
@@ -152,7 +152,7 @@ export default async function DayPage({ params, searchParams }: PageProps<"/d/[d
       console.error("[leaderboard] resultados con reacciones/comentarios:", fullErr.message);
       const { data: plain, error: plainErr } = await supabase
         .from("results")
-        .select("*, profiles!results_user_id_fkey(full_name, gender, avatar_url)")
+        .select("*, profiles!results_user_id_fkey(full_name, gender, is_master, avatar_url)")
         .eq("wod_id", selected.id)
         .returns<Row[]>();
       if (plainErr) console.error("[leaderboard] resultados:", plainErr.message);

@@ -69,7 +69,7 @@ export const requireUser = cache(async () => {
   const [{ data: profile }, { data: member }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, gender, role, is_admin, active, first_name, last_name, division, avatar_url, bio, instagram, show_box, show_age, created_at, messages_seen_at")
+      .select("id, full_name, gender, is_master, role, is_admin, active, first_name, last_name, division, avatar_url, bio, instagram, show_box, show_age, created_at, messages_seen_at")
       .eq("id", user.id)
       .single<Profile>(),
     supabase

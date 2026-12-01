@@ -71,6 +71,13 @@ export function PersonalForm({ profile }: { profile: Profile | null }) {
         <span className="label">{t("Categoría")}</span>
         <Segmented<Gender> name="gender" options={GENDER_OPTS.map((o) => ({ ...o, label: t(o.label) }))} defaultValue={profile?.gender ?? undefined} />
       </div>
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="is_master" defaultChecked={!!profile?.is_master} className="mt-0.5 h-5 w-5 accent-[var(--accent)]" />
+        <span>
+          <span className="font-semibold">{t("Soy atleta master (40 años o más)")}</span>
+          <span className="block text-xs text-muted">{t("Sales también en la clasificación «Master» de cada WOD y del ranking, además de la general.")}</span>
+        </span>
+      </label>
       <div>
         <span className="label">{t("Nivel habitual (se marca solo al meter resultados)")}</span>
         <Segmented<Division> name="division" options={DIVISIONS.map((d) => ({ ...d, label: t(d.label) }))} defaultValue={profile?.division ?? undefined} />

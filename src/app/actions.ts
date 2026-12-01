@@ -94,6 +94,7 @@ export async function updateProfile(_: ActionState, fd: FormData): Promise<Actio
       last_name,
       full_name: `${first_name} ${last_name}`.trim(),
       gender,
+      is_master: fd.get("is_master") === "on",
       division: ["elite", "rx", "scaled"].includes(division) ? division : null,
       bio: opt("bio", 200),
       instagram: insta || null,

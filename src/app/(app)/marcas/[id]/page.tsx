@@ -11,7 +11,7 @@ import { BenchmarkForm, PRForm } from "@/components/pr-form";
 import { ConfirmDelete } from "@/components/ui";
 import { PlateCalc } from "@/components/plate-calc";
 import { ProgressChart, type ProgressPoint } from "@/components/progress-chart";
-import type { Gender, Result } from "@/lib/types";
+import { type Result, GENDER_FILTERS, parseGenderFilter, matchGender } from "@/lib/types";
 import { Icon } from "@/components/icon";
 
 /** 1RM estimado (fórmula de Epley); con 1RM devuelve el propio peso. */
@@ -32,12 +32,12 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
   if (!b) notFound();
   const isRM = RM_CATEGORIES.includes(b.category);
   const rm = isRM ? Math.max(1, Number(sp.rm) || 1) : null;
-  const gender = (["M", "F"].includes(String(sp.g)) ? sp.g : "all") as Gender | "all";
+  const gender = parseGenderFilter(sp.g);
   const cat = BENCH_CATEGORIES.find((c) => c.value === b.category);
 
   const { data: all } = await supabase
     .from("personal_records")
-    .select("*, profiles!personal_records_user_id_fkey(full_name, gender, avatar_url)")
+    .select("*, profiles!personal_records_user_id_fkey(full_name, gender, is_master, avatar_url)")
     .eq("benchmark_id", b.id)
     .returns<PersonalRecord[]>();
   // Los WODs que se llaman igual (p. ej. un «Fran» de la plani) también cuentan como marca
@@ -51,7 +51,7 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
   const { data: wodRes } = wodDate.size
     ? await supabase
         .from("results")
-        .select("*, profiles!results_user_id_fkey(full_name, gender, avatar_url)")
+        .select("*, profiles!results_user_id_fkey(full_name, gender, is_master, avatar_url)")
         .in("wod_id", [...wodDate.keys()])
         .returns<(Result & { wod_id: string })[]>()
     : { data: [] as (Result & { wod_id: string })[] };
@@ -78,7 +78,7 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
   // Ranking: la mejor marca de cada atleta (RX por delante de escalado)
   const bestByUser = new Map<string, PersonalRecord>();
   for (const r of records.filter(sameRM)) {
-    if (gender !== "all" && r.profiles?.gender !== gender) continue;
+    if (!matchGender(r.profiles, gender)) continue;
     const cur = bestByUser.get(r.user_id);
     if (!cur || comparePR(b, r, cur) < 0) bestByUser.set(r.user_id, r);
   }
@@ -219,11 +219,7 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
       {!noRanking && <section className="space-y-2">
         <h2 className="h-display text-2xl">{t("Ranking de la comunidad")}</h2>
         <div className="flex gap-2">
-          {[
-            { value: "all", label: "Absoluto" },
-            { value: "M", label: "Chicos" },
-            { value: "F", label: "Chicas" },
-          ].map((g) => (
+          {GENDER_FILTERS.map((g) => (
             <Link key={g.value} href={href({ g: g.value })} replace scroll={false} className={`chip ${gender === g.value ? "chip-on" : ""}`}>
               {t(g.label)}
             </Link>

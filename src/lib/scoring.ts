@@ -1,4 +1,4 @@
-import type { Division, Gender, Result, ScoreType, Wod } from "./types";
+import { type Division, type Result, type ScoreType, type Wod, type GenderFilter, matchGender } from "./types";
 import { SCORE_TYPES } from "./types";
 
 export const DIVISION_ORDER: Record<Division, number> = { elite: 0, rx: 1, scaled: 2 };
@@ -91,7 +91,7 @@ export function formatScore2(wod: Pick<Wod, "score2_type" | "score2_label">, r: 
 export function rankResults(
   wodIn: Pick<Wod, "score_type" | "score_label" | "score2_type" | "score2_label">,
   resultsIn: Result[],
-  filters: { gender?: Gender | "all"; division?: Division | "all"; score?: 1 | 2 } = {},
+  filters: { gender?: GenderFilter; division?: Division | "all"; score?: 1 | 2 } = {},
 ): RankedResult[] {
   const { gender = "all", division = "all", score = 1 } = filters;
   // Ranking del segundo score: se trata como un WOD numérico con value = value2
@@ -103,7 +103,7 @@ export function rankResults(
   const filtered = results.filter(
     (r) =>
       r.division !== "scaled" &&
-      (gender === "all" || r.profiles?.gender === gender) &&
+      matchGender(r.profiles, gender) &&
       (division === "all" || r.division === division),
   );
 
