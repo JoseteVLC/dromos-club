@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
 import { syncMedals } from "@/lib/achievements";
 import { LEVEL_STEPS, MEDAL_GROUPS, medalLevel, medalsFor, nextLevelAt } from "@/lib/medals";
 import { MedalBadge } from "@/components/medal-badge";
 import { RankingTabs } from "@/components/ranking-tabs";
+import { BackLink } from "@/components/back-link";
 
 export default async function MedallasPage({ searchParams }: PageProps<"/medallas">) {
   const fromRanking = (await searchParams).desde === "ranking";
@@ -23,7 +23,7 @@ export default async function MedallasPage({ searchParams }: PageProps<"/medalla
       {fromRanking ? (
         <RankingTabs mode="medals" t={t} />
       ) : (
-        <Link href="/perfil" className="text-sm text-muted">‹ {t("Perfil")}</Link>
+        <BackLink href="/perfil">{t("Perfil")}</BackLink>
       )}
       <div className="flex items-end justify-between gap-3">
         <h1 className="h-title text-5xl">{t("Medallas")}</h1>

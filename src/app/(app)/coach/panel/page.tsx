@@ -6,6 +6,7 @@ import { boxStats, RISK_DAYS } from "@/lib/box-stats";
 import { todayISO, dayHref } from "@/lib/dates";
 import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
+import { BackLink } from "@/components/back-link";
 
 /** Panel del box para coaches y dueños: actividad, asistencia y quién está dejando de venir. */
 export default async function PanelPage() {
@@ -26,7 +27,7 @@ export default async function PanelPage() {
     // Ordenador: cifras en una fila y las secciones en dos columnas
     <div className="wide space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-8 lg:space-y-0">
       <div className="space-y-1 lg:col-span-2">
-        <Link href="/coach" className="text-sm text-muted">← {t("Coach")}</Link>
+        <BackLink href="/coach">{t("Coach")}</BackLink>
         <h1 className="h-title text-5xl">{t("Panel del box")}</h1>
       </div>
 

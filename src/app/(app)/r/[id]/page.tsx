@@ -13,6 +13,7 @@ import { ReactableBubble } from "@/components/comment-reactions";
 import type { CommentReaction } from "@/lib/comment-reactions";
 import type { Result, Wod } from "@/lib/types";
 import { signResultPhotos } from "@/lib/feed";
+import { BackLink } from "@/components/back-link";
 
 type Comment = { id: string; user_id: string; body: string; created_at: string; profiles: { full_name: string; avatar_url: string | null } | null };
 
@@ -64,9 +65,9 @@ export default async function ResultPage({ params }: PageProps<"/r/[id]">) {
 
   return (
     <div className="space-y-5">
-      <Link href={dayHref(wod.wod_date, { w: wod.id }) + "#leaderboard"} className="text-sm text-muted">
-        ‹ {wod.part} · {wod.title}
-      </Link>
+      <BackLink href={dayHref(wod.wod_date, { w: wod.id }) + "#leaderboard"} preferHistory>
+        {wod.part} · {wod.title}
+      </BackLink>
 
       <div className="card space-y-3 p-5">
         <div className="text-xs uppercase tracking-wider text-muted">{longDate(wod.wod_date, locale)}</div>

@@ -13,6 +13,7 @@ import { PlateCalc } from "@/components/plate-calc";
 import { ProgressChart, type ProgressPoint } from "@/components/progress-chart";
 import { type Result, GENDER_FILTERS, parseGenderFilter, matchGender } from "@/lib/types";
 import { Icon } from "@/components/icon";
+import { BackLink } from "@/components/back-link";
 
 /** 1RM estimado (fórmula de Epley); con 1RM devuelve el propio peso. */
 function epley(r: PersonalRecord) {
@@ -113,7 +114,7 @@ export default async function BenchmarkPage({ params, searchParams }: PageProps<
 
   return (
     <div className="space-y-5">
-      <Link href={`/marcas?c=${b.category}`} className="text-sm text-muted">← {cat ? <><Icon name={cat.icon} size={14} /> {t(cat.label)}</> : t("Mis marcas")}</Link>
+      <BackLink href={`/marcas?c=${b.category}`} preferHistory>{cat ? t(cat.label) : t("Mis marcas")}</BackLink>
       <div>
         <h1 className="h-title text-5xl">{b.name}</h1>
         {b.description && <p className="mt-2 whitespace-pre-line text-muted">{b.description}</p>}

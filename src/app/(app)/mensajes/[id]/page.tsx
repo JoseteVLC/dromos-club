@@ -5,6 +5,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { MessageList, type Msg } from "@/components/message-list";
 import { MessageForm } from "@/components/message-form";
 import { Avatar } from "@/components/avatar";
+import { BackLink } from "@/components/back-link";
 
 /** Conversación del equipo con un atleta (solo coaches y admins). */
 export default async function HiloPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ n?: string }> }) {
@@ -32,7 +33,7 @@ export default async function HiloPage({ params, searchParams }: { params: Promi
 
   return (
     <div className="space-y-4">
-      <Link href="/mensajes" className="text-sm text-muted">‹ {t("Mensajes")}</Link>
+      <BackLink href="/mensajes">{t("Mensajes")}</BackLink>
       <Link href={`/atleta/${id}`} className="flex items-center gap-3">
         <Avatar name={who.full_name} url={who.avatar_url} size={48} />
         <h1 className="h-title truncate text-3xl">{who.full_name || t("Sin nombre")}</h1>

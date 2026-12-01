@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/supabase/server";
@@ -7,6 +6,7 @@ import { WodForm } from "@/components/wod-form";
 import { deleteWod } from "@/app/actions";
 import { ConfirmDelete } from "@/components/ui";
 import { dayHref } from "@/lib/dates";
+import { BackLink } from "@/components/back-link";
 
 export default async function EditWodPage({ params, searchParams }: PageProps<"/coach/[id]">) {
   const { id } = await params;
@@ -19,7 +19,7 @@ export default async function EditWodPage({ params, searchParams }: PageProps<"/
 
   return (
     <div className="space-y-4">
-      <Link href={back ?? dayHref(wod.wod_date, { w: wod.id })} className="text-sm text-muted hover:text-fg">← {back ? t("Volver a la semana") : t("Volver al día")}</Link>
+      <BackLink href={back ?? dayHref(wod.wod_date, { w: wod.id })}>{back ? t("Volver a la semana") : t("Volver al día")}</BackLink>
       <h1 className="h-title text-5xl">{t("Editar WOD")}</h1>
       <WodForm wod={wod} back={back} />
       <form action={deleteWod} className="text-right">

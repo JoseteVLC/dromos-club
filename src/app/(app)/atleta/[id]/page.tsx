@@ -11,6 +11,7 @@ import { MedalBadge } from "@/components/medal-badge";
 import { Icon } from "@/components/icon";
 import { getKudos, getLegends } from "@/lib/feed";
 import { toggleFollow } from "@/app/actions";
+import { BackLink } from "@/components/back-link";
 
 type Pub = { id: string; full_name: string; avatar_url: string | null; bio: string | null; instagram: string | null; gender: string | null; division: string | null; box: string | null; age: number | null };
 
@@ -59,6 +60,7 @@ export default async function AtletaPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="space-y-6">
+      <BackLink href="/feed" preferHistory>{t("Volver")}</BackLink>
       <div className="card flex flex-col items-center gap-3 p-6 text-center">
         <Avatar name={pub.full_name} url={pub.avatar_url} size={112} />
         <div>

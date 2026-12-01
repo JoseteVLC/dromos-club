@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
 import { myLifts } from "@/lib/lifts";
 import { HistoryTabs } from "@/components/history-tabs";
 import { PlateCalc } from "@/components/plate-calc";
 import { Icon } from "@/components/icon";
+import { BackLink } from "@/components/back-link";
 
 /** Calculadora de % y discos con tus 1RM de básicos y halterofilia. */
 export default async function CalculadoraPage() {
@@ -16,7 +16,7 @@ export default async function CalculadoraPage() {
     <div className="space-y-5">
       <h1 className="h-title text-5xl">{t("Historial")}</h1>
       <HistoryTabs active="marcas" t={t} />
-      <Link href="/marcas?c=lifts" className="text-sm text-muted">← {t("Mis marcas")}</Link>
+      <BackLink href="/marcas?c=lifts">{t("Mis marcas")}</BackLink>
       <h2 className="h-display flex items-center gap-2 text-3xl"><Icon name="plates" size={22} tile /> {t("Calculadora de % y discos")}</h2>
       <p className="text-sm text-muted">
         {lifts.length

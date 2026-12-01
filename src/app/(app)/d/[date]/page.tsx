@@ -24,6 +24,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { localizeWods } from "@/lib/wod-i18n";
 import type { T } from "@/lib/i18n/core";
 import { Icon } from "@/components/icon";
+import { BackLink } from "@/components/back-link";
 
 export default async function DayPage({ params, searchParams }: PageProps<"/d/[date]">) {
   const { date } = await params;
@@ -226,10 +227,9 @@ export default async function DayPage({ params, searchParams }: PageProps<"/d/[d
           </div>
         ) : (
           <>
-            <Link href={fullDayHref(date)} className="flex items-center gap-1 text-sm font-semibold text-accent">
-              <span aria-hidden>‹</span> {t("Día completo")}
-              <span className="font-normal text-muted">· {t("{n} partes", { n: wods.length })}</span>
-            </Link>
+            <BackLink href={fullDayHref(date)}>
+              {t("Día completo")} <span className="font-normal text-muted">· {t("{n} partes", { n: wods.length })}</span>
+            </BackLink>
 
             {wods.length > 1 && (
               <nav className="flex gap-2 overflow-x-auto pb-1" data-noswipe>

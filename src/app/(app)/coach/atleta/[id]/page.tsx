@@ -11,6 +11,7 @@ import { formatPR, type PersonalRecord } from "@/lib/marcas";
 import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { ProgressChart, type ProgressPoint } from "@/components/progress-chart";
+import { BackLink } from "@/components/back-link";
 
 const PERIODS = [
   { key: "4", weeks: 4, label: "4 semanas" },
@@ -58,7 +59,7 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <Link href="/coach/panel" className="text-sm text-muted">← {t("Panel del box")}</Link>
+        <BackLink href="/coach/panel">{t("Panel del box")}</BackLink>
         <div className="flex items-center gap-4">
           <Avatar name={a.name} url={a.avatar_url} size={64} />
           <div className="min-w-0 flex-1">

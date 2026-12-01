@@ -5,6 +5,7 @@ import { getNotices } from "@/lib/notifications";
 import { MEDAL_BY_CODE } from "@/lib/medals";
 import { MedalBadge } from "@/components/medal-badge";
 import { Icon } from "@/components/icon";
+import { BackLink } from "@/components/back-link";
 
 
 export default async function AvisosPage() {
@@ -17,6 +18,7 @@ export default async function AvisosPage() {
 
   return (
     <div className="space-y-5">
+      <BackLink href="/" preferHistory>{t("Volver")}</BackLink>
       <h1 className="h-title text-5xl">{t("Avisos")}</h1>
       {items.length === 0 ? (
         <p className="card p-6 text-center text-muted">{t("Aquí verás todo lo que te llegue: comentarios, reacciones, mensajes, medallas y nuevos seguidores.")}</p>
