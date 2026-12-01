@@ -147,14 +147,15 @@ export type Box = {
   join_mode: "approval" | "open";
 };
 
-/** Filtro de clasificación: absoluto, chicos, chicas o solo atletas master (40+, de las dos categorías). */
-export type GenderFilter = Gender | "all" | "master";
+/** Filtro de clasificación: absoluto, chicos, chicas, master chicos o master chicas (atletas de 40 o más). */
+export type GenderFilter = Gender | "all" | "masterM" | "masterF";
 export const matchGender = (p: { gender?: Gender | null; is_master?: boolean | null } | null | undefined, g: GenderFilter) =>
-  g === "all" || (g === "master" ? !!p?.is_master : p?.gender === g);
+  g === "all" || (g === "masterM" || g === "masterF" ? !!p?.is_master && p?.gender === g.slice(-1) : p?.gender === g);
 export const GENDER_FILTERS: { value: GenderFilter; label: string }[] = [
   { value: "all", label: "Absoluto" },
   { value: "M", label: "Chicos" },
   { value: "F", label: "Chicas" },
-  { value: "master", label: "Master" },
+  { value: "masterM", label: "Master chicos" },
+  { value: "masterF", label: "Master chicas" },
 ];
-export const parseGenderFilter = (v: unknown): GenderFilter => (["M", "F", "master"].includes(String(v)) ? (String(v) as GenderFilter) : "all");
+export const parseGenderFilter = (v: unknown): GenderFilter => (["M", "F", "masterM", "masterF"].includes(String(v)) ? (String(v) as GenderFilter) : "all");

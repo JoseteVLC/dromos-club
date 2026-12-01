@@ -75,7 +75,7 @@ export function PersonalForm({ profile }: { profile: Profile | null }) {
         <input type="checkbox" name="is_master" defaultChecked={!!profile?.is_master} className="mt-0.5 h-5 w-5 accent-[var(--accent)]" />
         <span>
           <span className="font-semibold">{t("Soy atleta master (40 años o más)")}</span>
-          <span className="block text-xs text-muted">{t("Sales también en la clasificación «Master» de cada WOD y del ranking, además de la general.")}</span>
+          <span className="block text-xs text-muted">{t("Sales también en la clasificación Master (chicos o chicas) de cada WOD y del ranking, además de la general. Si pones tu fecha de nacimiento se marca sola, también el día que cumplas 40.")}</span>
         </span>
       </label>
       <div>

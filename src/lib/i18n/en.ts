@@ -1004,5 +1004,8 @@ const d: Record<string, string> = {
   "RX/Master": "RX/Master",
   "Soy atleta master (40 años o más)": "I'm a master athlete (40 or older)",
   "Sales también en la clasificación «Master» de cada WOD y del ranking, además de la general.": "You'll also appear in the «Master» leaderboard of each WOD and in the ranking, as well as the overall one.",
+  "Master chicos": "Master men",
+  "Master chicas": "Master women",
+  "Sales también en la clasificación Master (chicos o chicas) de cada WOD y del ranking, además de la general. Si pones tu fecha de nacimiento se marca sola, también el día que cumplas 40.": "You'll also appear in the Master leaderboard (men or women) of each WOD and in the ranking, as well as the overall one. If you add your date of birth it's ticked automatically, including the day you turn 40.",
 };
 export default d;

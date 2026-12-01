@@ -24,6 +24,8 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!hasAdminKey()) return NextResponse.json({ error: "no admin key" }, { status: 500 });
   const db = adminDb();
+  // Atletas master: quien cumple 40 hoy (con fecha de nacimiento) pasa a la clasificación Master
+  await db.rpc("refresh_masters");
   const today = todayISO();
   const since = addDays(today, -45);
   const weekStart = weekOf(today);

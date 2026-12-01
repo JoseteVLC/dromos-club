@@ -1004,5 +1004,8 @@ const d: Record<string, string> = {
   "RX/Master": "RX/Master",
   "Soy atleta master (40 años o más)": "Jestem zawodnikiem master (40+ lat)",
   "Sales también en la clasificación «Master» de cada WOD y del ranking, además de la general.": "Pojawisz się też w rankingu «Master» każdego WODu i w rankingu ogólnym.",
+  "Master chicos": "Master mężczyźni",
+  "Master chicas": "Master kobiety",
+  "Sales también en la clasificación Master (chicos o chicas) de cada WOD y del ranking, además de la general. Si pones tu fecha de nacimiento se marca sola, también el día que cumplas 40.": "Pojawisz się też w rankingu Master (mężczyźni lub kobiety) każdego WODu i w rankingu, oprócz ogólnego. Jeśli podasz datę urodzenia, zaznaczy się samo, także w dniu twoich 40. urodzin.",
 };
 export default d;
