@@ -1,0 +1,2 @@
+-- Campanita con todos los avisos: también mensajes del equipo, anuncios del box, mensajes de atletas (staff) y nuevos seguidores.
+-- (Definición completa aplicada en Supabase; misma estructura que TrainCult 034 sin retos y con filtro de box en mensajes.)

@@ -19,7 +19,7 @@ export default async function AvisosPage() {
     <div className="space-y-5">
       <h1 className="h-title text-5xl">{t("Avisos")}</h1>
       {items.length === 0 ? (
-        <p className="card p-6 text-center text-muted">{t("Cuando alguien comente o reaccione a tus resultados lo verás aquí.")}</p>
+        <p className="card p-6 text-center text-muted">{t("Aquí verás todo lo que te llegue: comentarios, reacciones, mensajes, medallas y nuevos seguidores.")}</p>
       ) : (
         <ul className="card divide-y divide-line">
           {items.map((n) => {
@@ -38,6 +38,48 @@ export default async function AvisosPage() {
                       </div>
                       <div className="text-xs text-muted">
                         {t(m.desc)}
+                        {isNew && <span className="ml-2 font-semibold text-accent">{t("Nuevo")}</span>}
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+              );
+            }
+            // Retos, mensajes, anuncios y seguidores: mismo formato (icono, quién, qué y cuándo)
+            if (n.kind === "challenge" || n.kind === "caccept" || n.kind === "message" || n.kind === "announce" || n.kind === "follow") {
+              const href =
+                n.kind === "challenge" || n.kind === "caccept"
+                  ? `/retos/${n.challengeId}`
+                  : n.kind === "follow"
+                    ? `/atleta/${n.userId}`
+                    : n.kind === "message" && !n.toMe && n.threadUserId
+                      ? `/mensajes/${n.threadUserId}`
+                      : "/mensajes";
+              const icon = n.kind === "follow" ? "👋" : n.kind === "announce" ? "📣" : n.kind === "message" ? "✉️" : "⚔️";
+              const what =
+                n.kind === "challenge"
+                  ? t("te ha retado")
+                  : n.kind === "caccept"
+                    ? t("ha aceptado tu reto")
+                    : n.kind === "follow"
+                      ? t("ha empezado a seguirte")
+                      : n.kind === "announce"
+                        ? t("ha publicado un anuncio")
+                        : n.toMe
+                          ? t("te ha escrito")
+                          : t("ha escrito al equipo");
+              const text = n.kind === "challenge" || n.kind === "caccept" ? n.title : n.kind === "follow" ? "" : n.body;
+              return (
+                <li key={n.id}>
+                  <Link href={href} className={`flex gap-3 p-4 ${isNew ? "bg-accent/10" : ""}`}>
+                    <span className="text-xl">{icon}</span>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="text-sm">
+                        <b>{n.who || t("Alguien")}</b> <span className="text-muted">{what}</span>
+                      </div>
+                      {text && <p className="line-clamp-2 text-[15px]">{n.kind === "challenge" || n.kind === "caccept" ? text : `“${text}”`}</p>}
+                      <div className="text-xs text-muted">
+                        {new Date(n.at).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}
                         {isNew && <span className="ml-2 font-semibold text-accent">{t("Nuevo")}</span>}
                       </div>
                     </div>

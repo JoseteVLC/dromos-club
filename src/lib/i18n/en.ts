@@ -993,5 +993,12 @@ const d: Record<string, string> = {
   "Resultados, clasificación de cada WOD, ranking de puntos y de constancia, feed, medallas y premios.": "Results, leaderboard for each WOD, points and consistency rankings, feed, medals and prizes.",
   "Para boxes que no quieren tanta competitividad: cada uno apunta sus resultados y hay feed, rachas, medallas y premios, pero sin clasificación ordenada en los WODs ni ranking de puntos.": "For boxes that want less competition: everyone logs their results and there's a feed, streaks, medals and prizes, but no ordered WOD leaderboards or points ranking.",
   "Quién lo ha hecho": "Who did it",
+  "ha empezado a seguirte": "started following you",
+  "ha publicado un anuncio": "posted an announcement",
+  "te ha escrito": "wrote to you",
+  "ha escrito al equipo": "wrote to the team",
+  "Aquí verás todo lo que te llegue: comentarios, reacciones, mensajes, medallas y nuevos seguidores.": "Everything you get will show up here: comments, reactions, messages, medals and new followers.",
+  "te ha retado": "challenged you",
+  "ha aceptado tu reto": "accepted your challenge",
 };
 export default d;

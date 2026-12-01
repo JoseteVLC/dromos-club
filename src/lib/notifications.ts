@@ -6,7 +6,14 @@ export type Notice =
   | { kind: "creaction"; id: string; at: string; who: string; resultId: string; emoji: string; body: string; wod: string | null }
   | { kind: "medal"; id: string; at: string; who: string; code: string }
   | { kind: "wcomment"; id: string; at: string; who: string; wodId: string; body: string; wod: string | null }
-  | { kind: "wcreaction"; id: string; at: string; who: string; wodId: string; emoji: string; body: string; wod: string | null };
+  | { kind: "wcreaction"; id: string; at: string; who: string; wodId: string; emoji: string; body: string; wod: string | null }
+  /** Te retan (challenge) o aceptan tu reto (caccept) */
+  | { kind: "challenge"; id: string; at: string; who: string; challengeId: string; title: string }
+  | { kind: "caccept"; id: string; at: string; who: string; challengeId: string; title: string }
+  /** Mensaje del equipo (o, para el staff, de un atleta: threadUserId es su conversación) y anuncios */
+  | { kind: "message"; id: string; at: string; who: string; threadUserId: string | null; toMe: boolean; body: string }
+  | { kind: "announce"; id: string; at: string; who: string; threadUserId: string | null; toMe: boolean; body: string }
+  | { kind: "follow"; id: string; at: string; who: string; userId: string };
 
 type WodRef = { part: string; title: string } | null;
 
@@ -15,7 +22,7 @@ type WodRef = { part: string; title: string } | null;
  * y reacciones a sus resultados. `unread` = los posteriores a la última vez que abrió Avisos.
  */
 type Row = {
-  n_kind: "comment" | "reaction" | "creaction" | "medal" | "wcomment" | "wcreaction"; n_id: string; n_at: string; n_who: string | null; n_result: string | null;
+  n_kind: "comment" | "reaction" | "creaction" | "medal" | "wcomment" | "wcreaction" | "challenge" | "caccept" | "message" | "announce" | "follow"; n_id: string; n_at: string; n_who: string | null; n_result: string | null;
   n_on_mine: boolean; n_body: string | null; n_emoji: string | null; n_wod_title: string | null; n_wod_part: string | null; n_seen: string;
 };
 
@@ -27,6 +34,11 @@ export async function getNotices(supabase: SupabaseClient, userId: string, limit
     const items: Notice[] = rows.map((r) => {
       const wod = r.n_wod_title ? `${r.n_wod_part ?? ""} · ${r.n_wod_title}` : null;
       if (r.n_kind === "medal") return { kind: "medal", id: r.n_id, at: r.n_at, who: "", code: r.n_body ?? "" };
+      if (r.n_kind === "challenge" || r.n_kind === "caccept")
+        return { kind: r.n_kind, id: r.n_id, at: r.n_at, who: r.n_who ?? "", challengeId: r.n_result ?? "", title: r.n_body ?? "" } as Notice;
+      if (r.n_kind === "message" || r.n_kind === "announce")
+        return { kind: r.n_kind, id: r.n_id, at: r.n_at, who: r.n_who ?? "", threadUserId: r.n_result, toMe: r.n_on_mine, body: r.n_body ?? "" } as Notice;
+      if (r.n_kind === "follow") return { kind: "follow", id: r.n_id, at: r.n_at, who: r.n_who ?? "", userId: r.n_result ?? "" };
       if (r.n_kind === "wcomment") return { kind: "wcomment", id: r.n_id, at: r.n_at, who: r.n_who ?? "", wodId: r.n_result ?? "", body: r.n_body ?? "", wod };
       if (r.n_kind === "wcreaction")
         return { kind: "wcreaction", id: r.n_id, at: r.n_at, who: r.n_who ?? "", wodId: r.n_result ?? "", emoji: r.n_emoji ?? "", body: r.n_body ?? "", wod };
