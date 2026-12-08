@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { memberSince, requireUser } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
-import { formatScore } from "@/lib/scoring";
-import { dayHref } from "@/lib/dates";
+import { formatScore, formatScore2 } from "@/lib/scoring";
+import { dayHref, dayLabel, todayISO } from "@/lib/dates";
 import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { Reactions, type ReactionSummary } from "@/components/reactions";
@@ -63,7 +63,17 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   rows = rows.slice(0, PAGE);
   // Títulos de los WODs en el idioma del atleta
   const shownWods = new Map(localizeWods(rows.map((r) => r.wods as Wod), lang).map((w) => [w.id, w]));
-  rows = rows.map((r) => ({ ...r, wods: { ...r.wods, title: shownWods.get(r.wods.id)?.title ?? r.wods.title } }));
+  rows = rows.map((r) => {
+    const sw = shownWods.get(r.wods.id);
+    return { ...r, wods: { ...r.wods, title: sw?.title ?? r.wods.title, description: sw?.description ?? r.wods.description } };
+  });
+  const today = todayISO();
+  // Resumen del WOD en una o dos líneas: las líneas del enunciado seguidas con «·»
+  const gist = (d: string | null | undefined) => {
+    const lines = (d ?? "").split("\n").map((l) => l.replace(/[*_#>]+/g, "").trim()).filter(Boolean);
+    const txt = lines.join(" · ");
+    return txt.length > 160 ? txt.slice(0, 157).replace(/\s+\S*$/, "") + "…" : txt;
+  };
 
   // En modo competición no hay gamificación: sin Leyendas
   const [photos, legends] = await Promise.all([signResultPhotos(rows), box.competition ? Promise.resolve([]) : getLegends(supabase)]);
@@ -128,9 +138,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
                     <span className="truncate">{mine ? t("Tú") : name}</span>
                     {crown && <span title={crown.map((l) => (l.kind === "box" ? t("Leyenda del box") : t("Leyenda de {w}", { w: l.label }))).join(" · ")}>👑</span>}
                   </Link>
-                  <Link href={dayHref(w.wod_date, { w: w.id })} className="block truncate text-xs text-muted">
-                    {w.part} · {w.title} · {when(r.created_at ?? r.updated_at)}
-                  </Link>
+                  <span className="block truncate text-xs text-muted">{when(r.created_at ?? r.updated_at)}</span>
                 </div>
               </div>
 
@@ -142,6 +150,16 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
               )}
 
               <div className="space-y-2 p-3 pt-2">
+                {/* De qué WOD es: parte, nombre, día y un resumen */}
+                <Link href={dayHref(w.wod_date, { w: w.id })} className="block rounded-lg border border-line bg-bg/60 px-3 py-2">
+                  <span className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="min-w-0 truncate font-semibold">
+                      {w.part} · {w.title}
+                    </span>
+                    <span className="shrink-0 text-xs capitalize text-muted">{dayLabel(w.wod_date, today, t, locale)}</span>
+                  </span>
+                  {gist(w.description) && <span className="mt-0.5 line-clamp-2 block text-xs text-muted">{gist(w.description)}</span>}
+                </Link>
                 <Link href={`/r/${r.id}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   {r.division === "scaled" || w.score_type === "check" ? (
                     // Escalado: sin marcar como «peor», solo que lo ha hecho a su medida
@@ -153,6 +171,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
                     <>
                       <span className="h-display text-3xl tabular-nums text-accent">{formatScore(w, r)}</span>
                       {w.score_type !== "load" && <span className="rounded bg-line px-1.5 py-0.5 text-xs font-semibold uppercase">{r.division}</span>}
+                      {formatScore2(w, r) && <span className="h-display text-2xl tabular-nums text-accent">+ {formatScore2(w, r)}</span>}
                     </>
                   )}
                   {r.effort != null && <span className="text-xs text-muted">{t("Esfuerzo {n}/10", { n: r.effort })}</span>}

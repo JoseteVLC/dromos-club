@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarPicker } from "@/components/calendar-picker";
 import { addDays, dayHref as wodHref, dayLabel, fullDayHref, longDate } from "@/lib/dates";
 
 /** «d»: pantalla de WODs (una parte); «dia»: día completo */
@@ -15,6 +16,7 @@ export function DayNav({ date, today, min, max, base = "d" }: { date: string; to
   const dayHref = hrefOf(base);
   const router = useRouter();
   const { t, locale } = useI18n();
+  const [open, setOpen] = useState(false);
   const prev = addDays(date, -1);
   const next = addDays(date, 1);
   const canPrev = !min || prev >= min;
@@ -38,27 +40,31 @@ export function DayNav({ date, today, min, max, base = "d" }: { date: string; to
             ‹
           </span>
         )}
-        {/* La fecha entera es el selector: al tocarla se abre el calendario del móvil (iOS y Android) o del navegador */}
-        <label className="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line">
-          <span className="h-display text-3xl">{dayLabel(date, today, t, locale)}</span>
-          <CalendarIcon />
-          <input
-            type="date"
-            value={date}
-            min={min ?? undefined}
-            max={max ?? undefined}
-            onClick={(e) => {
-              try {
-                e.currentTarget.showPicker();
-              } catch {
-                /* sin showPicker: el propio campo abre el calendario */
-              }
-            }}
-            onChange={(e) => e.target.value && router.push(dayHref(e.target.value))}
-            className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+        {/* La fecha entera es el selector: abre nuestro calendario (semana en lunes, en el idioma de la app) */}
+        <div className="relative flex-1">
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-line"
             aria-label={t("Elegir fecha")}
-          />
-        </label>
+            aria-expanded={open}
+          >
+            <span className="h-display text-3xl">{dayLabel(date, today, t, locale)}</span>
+            <CalendarIcon />
+          </button>
+          {open && (
+            <CalendarPicker
+              value={date}
+              min={min}
+              max={max}
+              onClose={() => setOpen(false)}
+              onSelect={(v) => {
+                setOpen(false);
+                if (v !== date) router.push(dayHref(v));
+              }}
+            />
+          )}
+        </div>
         {canNext ? (
           <Link href={dayHref(next)} className="btn-ghost h-11 w-11 text-xl" aria-label={t("Día siguiente")}>
             ›

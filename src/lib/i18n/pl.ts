@@ -1008,5 +1008,7 @@ const d: Record<string, string> = {
   "Master chicas": "Master kobiety",
   "Sales también en la clasificación Master (chicos o chicas) de cada WOD y del ranking, además de la general. Si pones tu fecha de nacimiento se marca sola, también el día que cumplas 40.": "Pojawisz się też w rankingu Master (mężczyźni lub kobiety) każdego WODu i w rankingu, oprócz ogólnego. Jeśli podasz datę urodzenia, zaznaczy się samo, także w dniu twoich 40. urodzin.",
   "Volver": "Wróć",
+  "Mes anterior": "Poprzedni miesiąc",
+  "Mes siguiente": "Następny miesiąc",
 };
 export default d;
