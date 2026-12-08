@@ -176,7 +176,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   <div className="min-w-0">
                     <div className="font-semibold">
                       {i.first_name} {i.last_name}
-                      {i.role === "coach" && <span className="ml-2 rounded bg-line px-1.5 text-xs uppercase">{t("Coach")}</span>}
+                      {i.role !== "athlete" && <span className="ml-2 rounded bg-line px-1.5 text-xs uppercase">{i.role === "admin" ? t("Admin") : t("Coach")}</span>}
                     </div>
                     <div className="truncate text-xs text-muted">{i.email} · {new Date(i.created_at).toLocaleDateString(locale)}</div>
                   </div>

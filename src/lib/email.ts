@@ -52,7 +52,7 @@ export function inviteEmail(o: {
   logoUrl: string | null;
   name: string;
   link: string;
-  role: "athlete" | "coach";
+  role: "athlete" | "coach" | "admin";
   inviter: string | null;
   /** TrainCult: clientes de la plani (sin hablar de «box»). Dromos: un box. */
   plani?: boolean;
@@ -68,7 +68,7 @@ export function inviteEmail(o: {
     ? t("{inviter} te ha invitado a {brand}, la app donde el box apunta sus WODs, sus marcas y compite en el ranking.", { inviter: o.inviter, brand: o.brand })
     : t("Te han invitado a {brand}, la app donde el box apunta sus WODs, sus marcas y compite en el ranking.", { brand: o.brand });
   const points =
-    o.role === "coach"
+    o.role !== "athlete"
       ? [t("Publica la plani y ve los resultados de todos al momento."), t("Responde dudas del WOD y escribe a tus atletas."), o.plani ? t("Un panel con quién entrena y quién se está descolgando.") : t("Panel del box con quién entrena y quién se está descolgando.")]
       : [t("Mete tu resultado de cada WOD y mira dónde quedas en el ranking."), t("Guarda tus marcas, ve tu progreso y calcula pesos y discos."), t("Gana medallas, mantén la racha y pregunta tus dudas al coach.")];
   const cta = t("Crear mi cuenta");

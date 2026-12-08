@@ -968,7 +968,7 @@ export async function sendInviteEmail(token: string): Promise<{ ok?: string; err
     .from("invitations")
     .select("email, first_name, role, accepted_at")
     .eq("token", token).eq("box_id", box.id)
-    .maybeSingle<{ email: string; first_name: string; role: "athlete" | "coach"; accepted_at: string | null }>();
+    .maybeSingle<{ email: string; first_name: string; role: "athlete" | "coach" | "admin"; accepted_at: string | null }>();
   if (!inv) return { error: "No encuentro esa invitación." };
   if (inv.accepted_at) return { error: "Esa invitación ya se ha usado." };
   const site = await siteUrl();

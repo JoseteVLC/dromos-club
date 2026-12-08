@@ -113,6 +113,7 @@ export function InviteForm() {
             options={[
               { value: "athlete", label: t("Atleta") },
               { value: "coach", label: "Coach" },
+              { value: "admin", label: "Admin" },
             ]}
             defaultValue="athlete"
           />
