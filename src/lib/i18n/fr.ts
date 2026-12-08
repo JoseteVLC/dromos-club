@@ -1010,6 +1010,7 @@ const d: Record<string, string> = {
   "Volver": "Retour",
   "Mes anterior": "Mois précédent",
   "Mes siguiente": "Mois suivant",
+  "Box": "Box",
 };
 
 export default d;

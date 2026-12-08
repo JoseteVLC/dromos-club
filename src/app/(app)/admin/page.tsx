@@ -50,6 +50,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     db.from("invitations").select("id, token, email, first_name, last_name, role, created_at").eq("box_id", box.id).is("accepted_at", null).order("created_at", { ascending: false }).returns<Invitation[]>(),
     db.from("results").select("user_id, updated_at").eq("box_id", box.id).order("updated_at", { ascending: false }).limit(2000).returns<{ user_id: string; updated_at: string }[]>(),
   ]);
+  // Boxes en los que administro: para cambiar de uno a otro desde aquí
+  const { data: myAdminBoxes } = await db
+    .from("box_members")
+    .select("boxes!inner(id, slug, name)")
+    .eq("user_id", user.id)
+    .eq("active", true)
+    .eq("role", "admin")
+    .returns<{ boxes: { id: string; slug: string; name: string } }[]>();
+  const adminBoxes = (myAdminBoxes ?? []).map((m) => m.boxes).sort((a, b) => a.name.localeCompare(b.name));
   const people = [...peopleList].sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
   const emails = await emailsOf(people.map((p) => p.id));
   // Diagnóstico visible en vez de una pantalla vacía
@@ -111,7 +120,23 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     // Ordenador: ajustes y altas a la izquierda; invitar y premios a la derecha; personas a todo el ancho
     <div className="wide space-y-8 lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-8 lg:space-y-0">
-      <h1 className="h-title text-5xl lg:col-span-2">Admin</h1>
+      <div className="space-y-3 lg:col-span-2">
+        <h1 className="h-title text-5xl">Admin</h1>
+        {adminBoxes.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted">{t("Box")}:</span>
+            {adminBoxes.map((b) =>
+              b.id === box.id ? (
+                <span key={b.id} className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg">{b.name}</span>
+              ) : (
+                <a key={b.id} href={`/${b.slug}?a=/admin`} className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold text-muted hover:text-fg">
+                  {b.name}
+                </a>
+              ),
+            )}
+          </div>
+        )}
+      </div>
 
       {problems.length > 0 && (
         <div className="space-y-1 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300 lg:col-span-2">
